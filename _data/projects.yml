@@ -1,0 +1,121 @@
+# Projects shown on the homepage, newest first.
+# date: season and year (e.g. Fall '24). Leave blank if unknown.
+# links: first link is where the image and title point.
+
+- name: Yahoo! NBA Fantasy League Dashboard
+  date: "Fall '24 – Present"
+  featured: true
+  image: https://raw.githubusercontent.com/rsandan/nba-fantasy-dashboard/main/cover.jpg
+  alt: "Phone screens of the fantasy dashboard: home game plan, weekly matchup odds, trade hub and standings"
+  summary: "Mobile-first Streamlit app my 9-cat head-to-head league uses every week, built on Yahoo's Fantasy API (OAuth 2.0)."
+  bullets:
+    - lead: Win odds
+      text: from 4,000 Monte Carlo sims per matchup
+    - lead: H2H-weighted player values
+      text: driving rankings and fair trade ideas
+    - lead: Injury-aware add/drop advice
+      text: and a weekly wire report
+    - lead: GitHub Actions data pipeline,
+      text: Render deploy, 78 tests
+  note: "Next up: open it up to any Yahoo! NBA Fantasy league, not just ours."
+  tags: [Python, Streamlit, Yahoo Fantasy API, OAuth 2.0, GitHub Actions, Render]
+  links:
+    - label: Code
+      url: https://github.com/rsandan/nba-fantasy-dashboard
+
+- name: "Next Man Up: NBA Player Clustering for Talent Identification"
+  date: "Summer '24"
+  featured: true
+  image: https://raw.githubusercontent.com/rsandan/nba_clustering/main/clustering_preview.png
+  alt: "Interactive t-SNE cluster plots of NBA, WNBA and G League players"
+  summary: "Clustering model that groups NBA, WNBA and G League players by traditional and advanced box score stats to:"
+  bullets:
+    - lead: Identify potential role player replacements
+    - lead: Scout emerging talent
+    - lead: Plan for injuries and trades
+  note: "Next up: add NCAA player data."
+  tags: [Python, scikit-learn, K-Means, t-SNE, Pandas, Plotly, NBA API]
+  links:
+    - label: Code
+      url: https://github.com/rsandan/nba_clustering
+
+- name: "Is this Sean Marks' last chance to build a good team in Brooklyn?"
+  date: "Summer '24"
+  featured: true
+  image: /img/featured/nba_clustering/newplot.png
+  alt: "Win/loss scatter of every NBA franchise since its current GM took over"
+  summary: "After the 2nd worst loss in Nets franchise history (against the Celtics in 2023-24), I set out to assess whether GM Sean Marks, approaching 10 years in the job, has us headed in the right direction."
+  tags: [Python, Pandas, Plotly, NBA API, Seaborn]
+  links:
+    - label: Notebook
+      url: https://nbviewer.org/github/rsandan/seanmarks_analysis/blob/main/gm_landscape.ipynb
+    - label: Code
+      url: https://github.com/rsandan/seanmarks_analysis
+
+- name: NBA All-Star Inference and Predictions
+  date: "Fall '21"
+  featured: true
+  image: /img/featured/nba_clustering/allstar_pred.png
+  alt: "Slide comparing All-Star picks from logistic regression, decision tree and neural network models"
+  summary: "Final project for UC Berkeley's IEOR 142: Introduction to Machine Learning and Data Analytics. We tested neural network, random forest and logistic regression models to predict NBA All-Stars; logistic regression got 88% (22/25) right after only a quarter of the season."
+  team: "Ryan Sandan, Matthew Yep, Faizaan Merchant, Malik Ngom, Maryam Pourshariati"
+  tags: [Python, R, Logistic Regression, Random Forest, Neural Networks]
+  links:
+    - label: Presentation
+      url: https://www.youtube.com/watch?v=gnYrJovkwlE
+    - label: Code
+      url: https://github.com/rsandan/nba_allstars_2023
+
+- name: Song Recommendation System based on Spotify Audio Metrics
+  date: "Fall '21"
+  image: /img/other/spotify.png
+  alt: "t-SNE projection of 4,539 songs in five K-Means clusters, with the elbow plot and cluster-center heatmap"
+  summary: "Final project for DATA 144. Recommends songs that match a listener's taste by grouping tracks into k = 5 clusters of Spotify audio features, chosen with the elbow method and silhouette score, then ranking new songs by Euclidean distance to the cluster centers."
+  tags: [Python, Scikit-learn, SciPy, Seaborn, Matplotlib, Spotipy]
+  links:
+    - label: Slides
+      url: https://rsandan.github.io/data144.pdf
+    - label: Code
+      url: https://github.com/rsandan/spotifyrecommendation
+
+- name: COVID-19 Lab Demo for DATA 88
+  date: "Spring '21"
+  image: /img/other/covid.png
+  alt: "Average weekly US deaths in 2020-21 with April 2020 and January 2021 peaks, alongside other countries"
+  summary: "As a course assistant for DATA 88, I built demos to introduce students to the data and model exploratory analysis. This one kicked off the final project on COVID-19 mortality."
+  tags: [Python, Pandas, Plotly, Seaborn, Matplotlib]
+  links:
+    - label: Notebook
+      url: https://nbviewer.org/github/sssandan/covid19analysis/blob/main/lab09.ipynb
+    - label: Code
+      url: https://github.com/sssandan/covid19analysis
+
+- name: Tweet Analysis
+  date: "Spring '21"
+  image: /img/other/tweets.png
+  alt: "Top hashtags for six high-profile Twitter accounts"
+  summary: "Exploratory analysis of tweets from six public figures pulled from the Twitter API: most frequent hashtags and mentions, tweet timing by hour, and sentiment polarity."
+  tags: [Python, Pandas, NumPy, Regex, Sentiment Analysis, Plotly]
+  links:
+    - label: Code
+      url: https://github.com/sssandan/tweet_analysis
+
+- name: Social Determinants of Health
+  date: ""
+  image: /img/other/sdoh.jpg
+  alt: "Interactive Folium map of community needs across the North Carolina Triad, with county shading, a heat layer and need-type markers"
+  summary: "Volunteered to build a HIPAA-compliant interactive map for Atrium Health, tracking high-risk community needs logged by Community Health Workers across North Carolina's Triad region to guide resource allocation."
+  caption: "Illustrative map with sample data. The real records are protected health information."
+  tags: [Python, GeoPandas, Folium, Seaborn, Excel, GoogleV3]
+
+- name: Personal Website v1
+  date: "Summer '19"
+  image: /img/other/website.jpg
+  alt: "Homepage of my first personal website, built with Jekyll"
+  summary: "My first personal website, built while I was in community college."
+  tags: [Jekyll, HTML, CSS, JavaScript, Git]
+  links:
+    - label: Site
+      url: https://sssandan.github.io/
+    - label: Code
+      url: https://github.com/sssandan/sssandan.github.io

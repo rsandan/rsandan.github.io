@@ -1,21 +1,20 @@
-<section class="section experience">
-  <div class="section__title">Experience</div>
-  <div class="section__content">
-    <div class="jobs">
-      {% for job in site.data.experience %}
-      <div class="job">
-        <div class="time-place">
-          <div class="job__company">
-            {% if job.emoji %}<span class="job__emoji" aria-hidden="true">{{job.emoji}}</span>{% endif %}<a href="{{job.url}}" target="_blank">{{job.company}}</a>
-          </div>
-          <div class="job__time">{{job.time}}</div>
-        </div>
-        <div class="job__position">{{job.position}}</div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <a href="https://rsandan.github.io/ryans-resume.pdf" target="_blank" class="arrow-link">View My Resume</a>
+<section class="section container" id="experience">
+  <div class="section__head reveal">
+    <h2 class="section__title">Experience</h2>
   </div>
+  <ol class="jobs reveal">
+    {% for job in site.data.experience %}
+    <li class="job">
+      <span class="job__emoji" aria-hidden="true">{{ job.emoji }}</span>
+      <div class="job__main">
+        <div class="job__company">
+          {% if job.url != '' %}<a href="{{ job.url }}" target="_blank" rel="noopener">{{ job.company }}</a>{% else %}{{ job.company }}{% endif %}
+        </div>
+        <div class="job__position">{{ job.position }}</div>
+      </div>
+      <div class="job__time">{{ job.time }}</div>
+    </li>
+    {% endfor %}
+  </ol>
+  <a class="button reveal" href="{{ site.resume }}" target="_blank" rel="noopener">View my résumé <span aria-hidden="true">↗</span></a>
 </section>
-

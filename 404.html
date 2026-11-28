@@ -3,8 +3,10 @@ layout: not_found
 title: 404
 permalink: /404.html
 ---
-{% include switch.html %}
-<div class="name">Ryan Sandan</div>
-<img src="{{site.baseurl}}/img/emojis/thinking-face.png" alt="">
-<h1>Hmmm...</h1>
-<h2>Looks like there's nothing here.<br>Maybe you should go back <a href="{{site.url}}">home</a>.</h2>
+<main class="not-found__main container">
+  <a class="not-found__name" href="{{ site.baseurl }}/">Ryan Sandan</a>
+  <img src="{{ site.baseurl }}/img/emojis/thinking-face.png" alt="" width="72" height="72">
+  <h1>Hmmm…</h1>
+  <p>Looks like there's nothing here. Maybe head back <a href="{{ site.baseurl }}/">home</a>.</p>
+  {% include theme-toggle.html %}
+</main>

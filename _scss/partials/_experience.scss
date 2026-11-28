@@ -1,38 +1,57 @@
-.experience {
-  .jobs {
-    margin-bottom: 100px;
+.jobs {
+  border-top: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--border);
+  &__emoji {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    font-size: 1.35rem;
+    line-height: 1;
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
   }
-  .job {
-    margin-bottom: 25px;
-    .time-place {
-      display: flex;
-      justify-content: space-between;
-      @include mobile {
-        display: block;
-      }
+  &__company {
+    font-weight: 700;
+    line-height: 1.35;
+    a:hover {
+      color: var(--accent);
     }
-    &__company {
-      font-weight: 700;
-    }
+  }
+  &__position {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  &__time {
+    font-family: $font-mono;
+    font-size: 0.8rem;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  @include mobile {
+    grid-template-columns: 40px 1fr;
+    gap: 4px 14px;
+    align-items: start;
     &__emoji {
-      display: inline-block;
-      width: 1.5em;
-      font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
-      font-weight: 400;
+      grid-row: span 2;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
     }
     &__time {
-      font-size: 0.9rem;
-      font-family: 'Inconsolata', monospace;
-      @include mobile {
-        font-size: 0.8rem;
-      }
-    }
-  }
-  .arrow-link {
-    font-size: 1.25rem;
-    &:after {
-      width: 20px;
-      height: 20px;
+      grid-column: 2;
+      font-size: 0.75rem;
     }
   }
 }

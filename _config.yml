@@ -1,7 +1,7 @@
 # Site settings
 name: Ryan Sandan
 title: Ryan Sandan
-description: Design-minded front-end software engineer focused on building beautiful interfaces and experiences
+description: Ryan Sandan's portfolio. Legal operations at The Walt Disney Company, UC Berkeley data science grad, and NBA analytics projects.
 url: https://rsandan.github.io/
 baseurl: ''
 email: rsandan99@gmail.com
@@ -10,10 +10,13 @@ logo: https://rsandan.github.io/img/emojis/technologist.png
 resume: https://rsandan.github.io/ryans-resume.pdf
 social:
   - title: email
+    label: Email
     url: mailto:rsandan99@gmail.com
   - title: github
+    label: GitHub
     url: https://github.com/rsandan
   - title: linkedin
+    label: LinkedIn
     url: https://www.linkedin.com/in/rsandan
 
 # Build settings

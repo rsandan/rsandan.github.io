@@ -1,0 +1,58 @@
+.hero {
+  padding-top: clamp(64px, 12vh, 128px);
+  padding-bottom: 24px;
+  @include mobile {
+    padding-top: 40px;
+  }
+  &__hello {
+    color: var(--muted);
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+    .emoji {
+      margin-left: 4px;
+    }
+  }
+  &__name {
+    font-size: clamp(2.6rem, 7vw, 4.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+    max-width: 760px;
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      font-size: 0.98rem;
+      .emoji {
+        width: 20px;
+        height: 20px;
+      }
+    }
+    @include mobile {
+      li {
+        font-size: 0.92rem;
+        padding: 7px 12px;
+      }
+    }
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+    @include mobile {
+      margin-top: 24px;
+      .button { height: 42px; padding: 0 16px; }
+    }
+  }
+}

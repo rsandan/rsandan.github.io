@@ -1,0 +1,36 @@
+.section {
+  padding-top: 88px;
+  padding-bottom: 24px;
+  @include mobile {
+    padding-top: 56px;
+  }
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  &__title {
+    font-size: clamp(1.6rem, 3vw, 2rem);
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  &__count {
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    color: var(--faint);
+  }
+}
+
+#about {
+  .section__title {
+    margin-bottom: 14px;
+  }
+}
+
+.about__text {
+  max-width: 680px;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}

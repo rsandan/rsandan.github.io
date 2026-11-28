@@ -1,0 +1,55 @@
+<section class="section container" id="projects">
+  <div class="section__head reveal">
+    <h2 class="section__title">Projects</h2>
+    <span class="section__count">{{ site.data.projects | size }}</span>
+  </div>
+  <div class="projects">
+    {% for project in site.data.projects %}
+    {% assign main_link = project.links | first %}
+    <article class="card reveal{% if forloop.first %} card--wide{% endif %}">
+      {% if project.image %}
+      <figure class="card__media">
+        {% if main_link %}<a href="{{ main_link.url }}" target="_blank" rel="noopener" tabindex="-1">{% endif %}
+        {% assign img_first = project.image | slice: 0, 4 %}
+        <img src="{% if img_first == 'http' %}{{ project.image }}{% else %}{{ site.baseurl }}{{ project.image }}{% endif %}" alt="{{ project.alt }}" loading="lazy">
+        {% if main_link %}</a>{% endif %}
+        {% if project.caption %}<figcaption>{{ project.caption }}</figcaption>{% endif %}
+      </figure>
+      {% endif %}
+      <div class="card__body">
+        <div class="card__intro">
+        <div class="card__meta">
+          {% if project.date and project.date != "" %}<span class="card__date">{{ project.date }}</span>{% endif %}
+          {% if project.featured %}<span class="card__badge">Featured</span>{% endif %}
+        </div>
+        <h3 class="card__title">
+          {% if main_link %}<a href="{{ main_link.url }}" target="_blank" rel="noopener">{{ project.name }}</a>{% else %}{{ project.name }}{% endif %}
+        </h3>
+        <p class="card__summary">{{ project.summary }}</p>
+        </div>
+        <div class="card__details">
+        {% if project.bullets %}
+        <ul class="card__bullets">
+          {% for b in project.bullets %}<li><strong>{{ b.lead }}</strong>{% if b.text %} {{ b.text }}{% endif %}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if project.team %}<p class="card__note">Team: {{ project.team }}</p>{% endif %}
+        {% if project.note %}<p class="card__note">{{ project.note }}</p>{% endif %}
+        <div class="card__footer">
+          {% if project.tags %}
+          <ul class="tags" aria-label="Tools used">
+            {% for tag in project.tags %}<li>{{ tag }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          {% if project.links %}
+          <div class="card__links">
+            {% for link in project.links %}<a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}<span aria-hidden="true"> ↗</span></a>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
