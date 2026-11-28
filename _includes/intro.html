@@ -1,7 +1,19 @@
 <header class="hero container" id="top">
+  <div class="banner" role="region" aria-roledescription="carousel" aria-label="Header photos">
+    {% for slide in site.data.banner %}
+    <img class="banner__slide{% if forloop.first %} is-active{% endif %}" src="{{ site.baseurl }}{{ slide.src }}" alt="{{ slide.alt }}"{% unless forloop.first %} loading="lazy"{% endunless %}{% unless forloop.first %} aria-hidden="true"{% endunless %}>
+    {% endfor %}
+    {% if site.data.banner.size > 1 %}
+    <div class="banner__dots">
+      {% for slide in site.data.banner %}
+      <button type="button" class="banner__dot" aria-label="Show photo {{ forloop.index }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
   <picture class="hero__avatar">
     <source srcset="{{ site.baseurl }}/img/avatar.webp" type="image/webp">
-    <img src="{{ site.baseurl }}/img/avatar.jpg" alt="Ryan Sandan" width="88" height="88">
+    <img src="{{ site.baseurl }}/img/avatar.jpg" alt="Ryan Sandan" width="97" height="97">
   </picture>
   <p class="hero__hello">Hey there! <span class="emoji wave-hand" role="img" aria-label="waving hand"></span></p>
   <h1 class="hero__name">I'm Ryan Sandan.</h1>

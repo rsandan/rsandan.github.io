@@ -25,6 +25,34 @@
     hand.addEventListener('mouseleave', function () { hand.classList.remove('wave'); });
   }
 
+  // Header photo slideshow
+  var banner = document.querySelector('.banner');
+  if (banner) {
+    var slides = banner.querySelectorAll('.banner__slide');
+    var dots = banner.querySelectorAll('.banner__dot');
+    var current = 0, timer = null;
+    var show = function (i) {
+      current = (i + slides.length) % slides.length;
+      slides.forEach(function (s, k) {
+        s.classList.toggle('is-active', k === current);
+        if (k === current) { s.removeAttribute('aria-hidden'); s.loading = 'eager'; } else s.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach(function (d, k) { if (k === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    };
+    var stop = function () { clearInterval(timer); timer = null; };
+    var start = function () {
+      if (reduceMotion || slides.length < 2 || timer) return;
+      timer = setInterval(function () { show(current + 1); }, 5000);
+    };
+    dots.forEach(function (d, k) { d.addEventListener('click', function () { stop(); show(k); start(); }); });
+    banner.addEventListener('mouseenter', stop);
+    banner.addEventListener('mouseleave', start);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    // warm the next images after load so fades never show a blank
+    window.addEventListener('load', function () { slides.forEach(function (s) { s.loading = 'eager'; }); });
+    start();
+  }
+
   // Nav shadow + back-to-top button
   var nav = document.querySelector('.nav');
   var topButton = document.getElementById('top-button');

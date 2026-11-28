@@ -1,0 +1,12 @@
+# Header slideshow images, shown in this order. Swap src/alt to change them.
+# Best size: about 1600 x 400 pixels (4:1), saved as .webp or .jpg.
+- src: /img/banner/1.webp
+  alt: "Disney's Burbank campus with the Hollywood sign in the hills"
+- src: /img/banner/2.webp
+  alt: "Sunset over hills with palm trees"
+- src: /img/banner/3.webp
+  alt: "Hardwood basketball court"
+- src: /img/banner/4.webp
+  alt: "Connected data points on a dark background"
+- src: /img/banner/5.webp
+  alt: "Beach and ocean under a blue sky"
