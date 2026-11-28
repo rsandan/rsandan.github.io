@@ -666,6 +666,12 @@ strong{
 .experience .job__company{
     font-weight:700
 }
+.experience .job__emoji{
+    display:inline-block;
+    width:1.5em;
+    font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+    font-weight:400
+}
 .experience .job__time{
     font-size:.9rem;
     font-family:Inconsolata,monospace
