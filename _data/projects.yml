@@ -139,9 +139,9 @@
   tags: [Python, Pandas, Plotly, Seaborn, Matplotlib]
   links:
     - label: Notebook
-      url: https://nbviewer.org/github/sssandan/covid19analysis/blob/main/lab09.ipynb
+      url: https://nbviewer.org/github/rsandan/covid19analysis/blob/main/lab09.ipynb
     - label: Code
-      url: https://github.com/sssandan/covid19analysis
+      url: https://github.com/rsandan/covid19analysis
 
 - name: Tweet Analysis
   date: "Spring '21"
@@ -151,7 +151,7 @@
   tags: [Python, Pandas, NumPy, Regex, Sentiment Analysis, Plotly]
   links:
     - label: Code
-      url: https://github.com/sssandan/tweet_analysis
+      url: https://github.com/rsandan/tweet_analysis
 
 - name: Social Determinants of Health
   date: ""
@@ -168,7 +168,5 @@
   summary: "My first personal website, built while I was in community college."
   tags: [Jekyll, HTML, CSS, JavaScript, Git]
   links:
-    - label: Site
-      url: https://sssandan.github.io/
     - label: Code
-      url: https://github.com/sssandan/sssandan.github.io
+      url: https://github.com/rsandan/sssandan.github.io
