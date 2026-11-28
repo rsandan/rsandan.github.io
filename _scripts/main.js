@@ -41,6 +41,24 @@
     });
   }
 
+  // Project videos: play only while on screen, never with reduced motion
+  var videos = document.querySelectorAll('video[data-autoplay]');
+  if (videos.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var vio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var v = entry.target;
+        if (entry.isIntersecting) {
+          if (v.preload === 'none') v.preload = 'auto';
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        } else {
+          v.pause();
+        }
+      });
+    }, { threshold: 0.35 });
+    videos.forEach(function (v) { vio.observe(v); });
+  }
+
   // Reveal on scroll
   var items = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window) || reduceMotion) {

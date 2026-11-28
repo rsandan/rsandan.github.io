@@ -11,7 +11,11 @@
       <figure class="card__media">
         {% if main_link %}<a href="{{ main_link.url }}" target="_blank" rel="noopener" tabindex="-1">{% endif %}
         {% assign img_first = project.image | slice: 0, 4 %}
+        {% if project.video %}
+        <video src="{{ site.baseurl }}{{ project.video }}" poster="{{ site.baseurl }}{{ project.image }}" muted loop playsinline preload="none" data-autoplay aria-label="{{ project.alt }}"></video>
+        {% else %}
         <img src="{% if img_first == 'http' %}{{ project.image }}{% else %}{{ site.baseurl }}{{ project.image }}{% endif %}" alt="{{ project.alt }}" loading="lazy">
+        {% endif %}
         {% if main_link %}</a>{% endif %}
         {% if project.caption %}<figcaption>{{ project.caption }}</figcaption>{% endif %}
       </figure>

@@ -588,7 +588,9 @@ a {
   height: 100%;
 }
 
-.card__media img {
+.card__media img,
+.card__media video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -609,7 +611,7 @@ a {
   backdrop-filter: blur(6px);
 }
 
-.card:hover .card__media img {
+.card:hover .card__media img, .card:hover .card__media video {
   transform: scale(1.025);
 }
 

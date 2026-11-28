@@ -161,6 +161,34 @@
   caption: "Illustrative map with sample data. The real records are protected health information."
   tags: [Python, GeoPandas, Folium, Seaborn, Excel, GoogleV3]
 
+- name: "Maps: AT&T Hackathon App"
+  date: "Fall '19"
+  video: /img/other/maps.mp4
+  image: /img/other/maps-poster.jpg
+  alt: "Screen recording of the Maps app: typing two addresses into the phone and tapping Navigate"
+  summary: "A mobile app built in a weekend at the AT&T Hackathon. Give it at least two addresses and it returns directions, coordinates, total time, total distance and elevation, all from MapQuest's API."
+  bullets:
+    - lead: Project manager and backend developer
+      text: for a team of four, organized in ZenHub
+    - lead: Python backend on Django,
+      text: deployed and scaled on Heroku
+  tags: [Python, Django, MapQuest API, Heroku, ZenHub]
+  links:
+    - label: Code
+      url: https://github.com/rsandan/findyourway
+
+- name: NBA Quiz
+  date: "Summer '19"
+  video: /img/other/nba-quiz.mp4
+  image: /img/other/nba-quiz-poster.jpg
+  alt: "Screen recording of the NBA Quiz iPhone app answering true or false trivia questions"
+  summary: "An iPhone trivia app that tests how well you know NBA players and history. Built in Xcode while learning Swift through Angela Yu's iOS course, using the model-view-controller pattern."
+  note: "Next up: pick a category (players, playoffs, regular season)."
+  tags: [Swift, iOS, Xcode, MVC]
+  links:
+    - label: Code
+      url: https://github.com/rsandan/NBA-Quiz
+
 - name: Personal Website v1
   date: "Summer '19"
   image: /img/other/website.jpg
@@ -170,3 +198,14 @@
   links:
     - label: Code
       url: https://github.com/rsandan/sssandan.github.io
+
+- name: GPA Calculator
+  date: "Fall '18"
+  video: /img/other/gpa-calculator.mp4
+  image: /img/other/gpa-calculator-poster.jpg
+  alt: "Screen recording of the GPA Calculator desktop app adding classes and showing the result"
+  summary: "A Java desktop app built in BlueJ that works out your GPA from each class's letter grade and units, then offers to reset and start over."
+  tags: [Java, BlueJ]
+  links:
+    - label: Code
+      url: https://github.com/rsandan/GPA-Calculator
