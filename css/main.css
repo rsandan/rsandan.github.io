@@ -352,9 +352,11 @@ a {
   letter-spacing: -0.01em;
 }
 
-.nav__brand img {
+.nav__brand .nav__logo {
   width: 24px;
-  height: 24px;
+  height: 26px;
+  animation: logo-spin 6s linear infinite;
+  backface-visibility: visible;
 }
 
 .nav__links {
@@ -411,6 +413,21 @@ a {
 
 [data-theme='dark'] .theme-toggle .theme-toggle__moon {
   display: block;
+}
+
+@keyframes logo-spin {
+  from {
+    transform: perspective(200px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(200px) rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__brand .nav__logo {
+    animation: none;
+  }
 }
 
 .hero {
