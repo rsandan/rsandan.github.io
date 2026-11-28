@@ -11,7 +11,8 @@ A mobile-friendly NBA analytics lab for practicing data science on real data. As
 ## Data notes
 
 - `season` is the end year (2024 = 2023-24). 2027 is the in-progress season.
-- Traded players have a season-total row (`team` = `2TM`, `3TM`, ...) plus one row per team. Filter one or the other to avoid double counting.
+- Traded players have a season-total row (`team` = `2TM`, `3TM`, ...) plus one row per team. `season_total = 1` marks exactly one row per player-season (the total row for traded players, the only row otherwise), so `WHERE season_total = 1` avoids double counting.
+- The SQL engine runs on the visitor's device. Avoid `NOT IN (SELECT ...)`, `IN (SELECT ...)` and subqueries inside `SELECT`/`WHERE`, which re-run for every row (20+ seconds on this table); use a `WITH` CTE and `JOIN` instead, and filter each side before joining `players` to itself.
 - Source: Basketball-Reference, via [sumitrodatta/bball-reference-datasets](https://github.com/sumitrodatta/bball-reference-datasets), snapshot November 2026.
 
 ## How the lesson generator works

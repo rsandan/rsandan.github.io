@@ -230,11 +230,15 @@ players: one row per player-season-team, NBA only, seasons 2000-2027.
   season (int, END year: 2024 = 2023-24; 2027 = 2026-27, IN PROGRESS, only a few games), player, age, team (3-letter code; '2TM','3TM','4TM','5TM' = season total for traded players, who ALSO have one row per team), pos,
   g, gs, mp (minutes per game), per-game box stats: fg, fga, fg_pct, fg3, fg3a, fg3_pct, fg2, fg2a, fg2_pct, e_fg_pct, ft, fta, ft_pct, orb, drb, trb, ast, stl, blk, tov, pf, pts,
   advanced: mp_total (season minutes), per, ts_pct, usg_pct, ws, ws_48, bpm, vorp.
+  season_total (1/0): 1 on exactly one row per player-season (the 2TM/3TM total for traded players, the only row otherwise).
   Shooting pcts are 0-1 decimals; usg_pct is 0-100. Nulls possible.
 teams: one row per team-season, seasons 2000-2027.
   season, team (full name), abbreviation (matches players.team), playoffs (TRUE/FALSE string), age, w, l, mov, srs, o_rtg, d_rtg, n_rtg, pace, fg3_ar (3PA rate, 0-1), ts_pct, e_fg_pct, tov_pct, orb_pct, ft_fga.
 Engine rules: SELECT/WHERE/GROUP BY/HAVING/ORDER BY/LIMIT, JOIN, subqueries, WITH (CTEs), CASE, ROUND, ABS, SQRT, POWER, COUNT/SUM/AVG/MIN/MAX/STDEV/VAR work. NO window functions (no OVER, RANK, ROW_NUMBER, LAG): use self-joins or subqueries. No CORR(): compute Pearson r with AVG(x*y)-AVG(x)*AVG(y) over SQRT(AVG(x*x)-AVG(x)*AVG(x)) times the same for y. Don't use reserved words as aliases (value, rank, count, year, key, top). snake_case aliases, single-quoted strings.
-One row per player-season (no traded-player double counting): AND (team LIKE '%TM' OR player NOT IN (SELECT player FROM players WHERE season = <S> AND team LIKE '%TM')). Filter small samples (g >= 20 or mp_total >= 500).`;
+One row per player-season (no traded-player double counting): AND season_total = 1. Filter small samples (g >= 20 or mp_total >= 500).
+SPEED (the engine runs on the user's phone; slow queries freeze the page):
+- NEVER use NOT IN (SELECT ...), IN (SELECT ...) or a subquery inside SELECT/WHERE: the engine re-runs it for every row (20+ seconds). Put it in a WITH CTE and JOIN to it instead.
+- Before joining players to players (e.g. season over season), filter each side into its own small CTE (one season, season_total = 1, a games minimum), then join the CTEs. Joining the full players table to itself takes ~20 seconds; filtered first it takes ~50 ms.`;
 
 const CATS = {"Leaderboards":"#4D8DFF","Trends":"#FF8A2A","Efficiency":"#2FD3C1","Fantasy":"#A57BFF","History":"#FF7A6B","Teams":"#5CC8FF","Player arcs":"#FF5FA2"};
 const PICKS = [
@@ -254,8 +258,8 @@ const EXAMPLE = {
   takeaway:"Luka Dončić led the league at 33.5 points a night, but Shai Gilgeous-Alexander and Nikola Jokić got theirs far more efficiently, both above 66% true shooting. Jaylen Brown carried the heaviest load after Luka (36.2% usage) at the lowest efficiency in this group.",
   steps:["Start with every player's 2025-26 season.","Keep players who appeared in at least 40 games, so hot streaks don't sneak in.","Count traded players once, using their combined season line.","Sort by points per game and show efficiency and usage alongside."],
   concept:"Raw scoring rewards volume. Pairing points with true shooting % (which credits threes and free throws) and usage % (share of plays a player finishes) shows who scores efficiently and who just shoots a lot.",
-  sql:`SELECT player, team, pts, ts_pct, usg_pct, ast\nFROM players\nWHERE season = 2026 AND g >= 40\n  AND (team LIKE '%TM'\n       OR player NOT IN (SELECT player FROM players\n                         WHERE season = 2026 AND team LIKE '%TM'))\nORDER BY pts DESC\nLIMIT 25`,
-  pandas:`s = players[(players.season == 2026) & (players.g >= 40)]\ntraded = s.loc[s.team.str.endswith("TM"), "player"]\ns = s[s.team.str.endswith("TM") | ~s.player.isin(traded)]\n(s.sort_values("pts", ascending=False)\n  [["player", "team", "pts", "ts_pct", "usg_pct", "ast"]]\n  .head(25))`,
+  sql:`SELECT player, team, pts, ts_pct, usg_pct, ast\nFROM players\nWHERE season = 2026\n  AND g >= 40\n  AND season_total = 1\nORDER BY pts DESC\nLIMIT 25`,
+  pandas:`s = players[(players.season == 2026) & (players.g >= 40) & (players.season_total == 1)]\n(s.sort_values("pts", ascending=False)\n  [["player", "team", "pts", "ts_pct", "usg_pct", "ast"]]\n  .head(25))`,
   display:{type:"leaderboard", label:"player", sub:["team"], primary:"pts", stats:["ts_pct","usg_pct","ast"], lower_is_better:[], quadrant:{x:"pts", y:"ts_pct"}},
   labels:{pts:"PPG", ts_pct:"TS%", usg_pct:"USG%", ast:"AST"},
   challenge:"Re-sort the list by true shooting instead of points, but only for players scoring 20+. Who rises to the top?"
