@@ -2,23 +2,25 @@
 # date: season and year (e.g. Fall '24). Leave blank if unknown.
 # links: first link is where the image and title point.
 
-- name: Yahoo! NBA Fantasy League Dashboard
+- name: Yahoo! NBA Fantasy Dashboard
   date: "Fall '24 – Present"
   featured: true
   image: https://raw.githubusercontent.com/rsandan/nba-fantasy-dashboard/main/cover.jpg
   alt: "Phone screens of the fantasy dashboard: home game plan, weekly matchup odds, trade hub and standings"
-  summary: "Mobile-first Streamlit app my 9-cat head-to-head league uses every week, built on Yahoo's Fantasy API (OAuth 2.0)."
+  summary: "Mobile-first Streamlit app for any Yahoo fantasy basketball league. Sign in with Yahoo, pick a league, and it adapts to that league's scoring."
   bullets:
+    - lead: "Any format:"
+      text: "category mixes, one-win weeks, points and roto"
     - lead: Win odds
       text: from 4,000 Monte Carlo sims per matchup
     - lead: H2H-weighted player values
-      text: driving rankings and fair trade ideas
-    - lead: Injury-aware add/drop advice
-      text: and a weekly wire report
-    - lead: GitHub Actions data pipeline,
-      text: Render deploy, 78 tests
-  note: "Next up: open it up to any Yahoo! NBA Fantasy league, not just ours."
-  tags: [Python, Streamlit, Yahoo Fantasy API, OAuth 2.0, GitHub Actions, Render]
+      text: for rankings and fair trades
+    - lead: "Secure sign-in:"
+      text: "OAuth 2.0, encrypted sessions, members-only data"
+    - lead: "147 tests + a load test:"
+      text: "18 browsers across 9 leagues at once, 0 errors"
+  note: "Next up: model double-doubles and scale out for a public launch."
+  tags: [Python, Streamlit, Yahoo Fantasy API, OAuth 2.0, Monte Carlo, GitHub Actions, Render]
   links:
     - label: Code
       url: https://github.com/rsandan/nba-fantasy-dashboard
