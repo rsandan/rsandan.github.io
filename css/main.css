@@ -366,9 +366,6 @@ a {
 }
 
 @media (max-width: 560px) {
-  .nav__links a[href='#experience'] {
-    display: none;
-  }
   .nav__links a {
     padding: 8px 10px;
   }
@@ -771,7 +768,6 @@ a {
 
 .jobs {
   border-top: 1px solid var(--border);
-  margin-bottom: 32px;
 }
 
 .job {

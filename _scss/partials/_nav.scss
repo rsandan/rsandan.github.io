@@ -43,9 +43,6 @@
       }
     }
     @include mobile {
-      a[href='#experience'] {
-        display: none;
-      }
       a {
         padding: 8px 10px;
       }
