@@ -766,7 +766,7 @@ strong{
 .featured-projects a:after{
     display:none
 }
-.featured-projects .project{
+.featured-projects .project,.other-projects .project{
     display:-webkit-box;
     display:-ms-flexbox;
     display:flex;
@@ -775,17 +775,17 @@ strong{
     width:125%
 }
 @media screen and (max-width:1280px){
-    .featured-projects .project{
+    .featured-projects .project,.other-projects .project{
         width:115%
     }
 }
 @media screen and (max-width:1024px){
-    .featured-projects .project{
+    .featured-projects .project,.other-projects .project{
         width:105%
     }
 }
 @media screen and (max-width:768px){
-    .featured-projects .project{
+    .featured-projects .project,.other-projects .project{
         width:100%;
         display:block;
         margin-bottom:70px
@@ -794,15 +794,15 @@ strong{
 .featured-projects .project.screentime{
     margin-bottom:70px
 }
-.featured-projects .project:last-of-type{
+.featured-projects .project:last-of-type,.other-projects .project:last-of-type{
     margin-bottom:0
 }
-.featured-projects .project__pic{
+.featured-projects .project__pic,.other-projects .project__pic{
     max-width:550px;
     overflow:visible;
     margin:0
 }
-.featured-projects .project__pic a{
+.featured-projects .project__pic a,.other-projects .project__pic a{
     display:block
 }
 .featured-projects .project__pic.phones a{
@@ -819,12 +819,12 @@ strong{
 .featured-projects .project__pic.phones .phone:first-of-type{
     margin-left:-5%
 }
-.featured-projects .project__pic img{
+.featured-projects .project__pic img,.other-projects .project__pic img{
     width:100%;
     max-width:100%;
     vertical-align:bottom
 }
-.featured-projects .project__caption{
+.featured-projects .project__caption,.other-projects .project__caption{
     width:200px;
     -ms-flex-negative:0;
     flex-shrink:0;
@@ -832,19 +832,19 @@ strong{
 }
 
 @media screen and (max-width:768px){
-    .featured-projects .project__caption{
+    .featured-projects .project__caption,.other-projects .project__caption{
         width:100%;
         margin-top:25px;
         margin-left:0
     }
 }
-.featured-projects .project__name{
+.featured-projects .project__name,.other-projects .project__name{
     margin-bottom:10px
 }
-.featured-projects .project__name a{
+.featured-projects .project__name a,.other-projects .project__name a{
     font-weight:700
 }
-.featured-projects .project p{
+.featured-projects .project p,.other-projects .project p{
     font-size:.85rem;
     line-height:1.3
 }
@@ -861,16 +861,16 @@ strong{
     margin-bottom: 1rem;
 }
 
-.other-projects .project{
-    max-width:600px;
-    margin-bottom:50px
+.other-projects .project__pic{
+    align-self:flex-start
 }
 .other-projects .project__name{
     margin-bottom:10px
 }
 .other-projects .project p{
-    font-size:.9rem;
-    margin-bottom:20px
+    font-size:.85rem;
+    line-height:1.3;
+    margin-bottom:15px
 }
 .other-projects .project__used__item{
     display:inline-block;

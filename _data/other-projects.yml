@@ -1,4 +1,6 @@
 - name: Social Determinants of Health
+  image: /img/other/sdoh.jpg
+  alt: "Interactive Folium map of community needs across the North Carolina Triad, with county shading, a heat layer and need-type markers"
   url: https://github.com/rsandan/
   code: https://github.com/rsandan/
   description: Volunteered to develop HIPAA-compliant interactive map tracking high-risk community needs across the Triad region in North Carolina for Atrium Health, logged by Community Health Workers to optimize resource allocation.
@@ -15,6 +17,8 @@
     - thing: Jupyter Notebook
 
 - name: Song Recommendation System based on Spotify Audio Metrics
+  image: /img/other/spotify.png
+  alt: "t-SNE projection of 4,539 songs in five K-Means clusters, with the elbow plot and cluster-center heatmap"
   url: https://rsandan.github.io/data144.pdf
   code: https://github.com/rsandan/spotifyrecommendation
   description: "Provided a personalized and engaging music discovery experience for Spotify users by recommending relevant songs aligned with their tastes. Implemented K-Means clustering, Elbow method, Silhouette score, and Euclidean distance function to optimally group songs into k = 5 distinct clusters based on Spotify API audio features"
@@ -31,6 +35,8 @@
     - thing: tqdm
 
 - name: Tweet Analysis
+  image: /img/other/tweets.png
+  alt: "Top hashtags for six high-profile Twitter accounts"
   url: https://github.com/sssandan/tweet_analysis
   code: https://github.com/rsandan/
   description: "Performed exploratory data analysis on tweets from several high-public figures scraped from Twitter API. Findings include: top 10 most frequent hashtags and user mentions, distribution of tweets by time of day, and sentiment polarity scores." 
@@ -45,6 +51,8 @@
     - thing: Jupyter Notebook
 
 - name: Demo of COVID-19 Lab for DATA 88
+  image: /img/other/covid.png
+  alt: "Average weekly US deaths in 2020-21 with April 2020 and January 2021 peaks, alongside other countries"
   url: https://nbviewer.org/github/sssandan/covid19analysis/blob/main/lab09.ipynb
   code: https://github.com/rsandan/
   description: "As a course assistant for DATA88 I provided demos to introduce the data to students and provide exploratory data analysis. This is a demonstration of our final project analyzing covid19 data. Presentation link included at top of code." 
@@ -59,6 +67,8 @@
     - thing: ZipFile
     
 - name: Personal Website
+  image: /img/other/website.jpg
+  alt: "Homepage of my first personal website, built with Jekyll"
   url: https://sssandan.github.io/
   code: https://sssandan.github.io/
   description: "My first personal website that I worked on during community college." 
