@@ -25,19 +25,26 @@
     - label: Code
       url: https://github.com/rsandan/nba-fantasy-dashboard
 
-- name: "Next Man Up: NBA Player Clustering for Talent Identification"
-  date: "Summer '24"
+- name: "Next Man Up: Player Archetypes and Style Comps Across Five Leagues"
+  date: "Summer '24 – Fall '26"
   featured: true
   image: https://raw.githubusercontent.com/rsandan/nba_clustering/main/clustering_preview.png
-  alt: "Interactive t-SNE cluster plots of NBA, WNBA and G League players"
-  summary: "Clustering model that groups NBA, WNBA and G League players by traditional and advanced box score stats to:"
+  alt: "Map of seven NBA playing styles, with G League, WNBA and NCAA players projected onto the same map"
+  summary: "Seven NBA playing styles learned from 2026-27 box scores and applied to 5,200+ G League, WNBA and NCAA players, plus a search that finds who plays most like anyone."
   bullets:
-    - lead: Identify potential role player replacements
-    - lead: Scout emerging talent
-    - lead: Plan for injuries and trades
-  note: "Next up: add NCAA player data."
-  tags: [Python, scikit-learn, K-Means, t-SNE, Pandas, Plotly, NBA API]
+    - lead: "Next Man Up search:"
+      text: "injury and trade contingencies, G League call-ups, college comps"
+    - lead: "Honest model selection:"
+      text: "k chosen by BIC and bootstrap stability on 751 player-seasons"
+    - lead: "Cross-league map:"
+      text: "UMAP fit on the NBA, every league projected onto it"
+    - lead: "Finding:"
+      text: "Gobert, Giannis and Wembanyama have no close match anywhere in the league"
+  note: "Next up: translate college and G League production to NBA level."
+  tags: [Python, scikit-learn, K-Means, UMAP, Pandas, Plotly, GitHub Actions]
   links:
+    - label: Explore the map
+      url: /next-man-up/
     - label: Code
       url: https://github.com/rsandan/nba_clustering
 
