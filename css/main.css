@@ -214,6 +214,17 @@ a {
   transform: translateY(-1px);
 }
 
+.button--linkedin {
+  background: #0a66c2;
+  border-color: #0a66c2;
+  color: #fff;
+}
+
+.button--linkedin:hover {
+  background: #004182;
+  border-color: #004182;
+}
+
 .button--primary {
   background: var(--text);
   border-color: var(--text);

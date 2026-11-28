@@ -130,6 +130,15 @@ a {
     border-color: var(--text);
     transform: translateY(-1px);
   }
+  &--linkedin {
+    background: #0a66c2;
+    border-color: #0a66c2;
+    color: #fff;
+    &:hover {
+      background: #004182;
+      border-color: #004182;
+    }
+  }
   &--primary {
     background: var(--text);
     border-color: var(--text);
