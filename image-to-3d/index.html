@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image to 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise, quiet workshop tool; it should feel like a machine you trust.
+   IDEA: a lightbox turntable: drop a flat print on it, it comes out as a solid object.
+   PICTURE: the live 3D object itself, large, spinning on a soft-shadowed stage.
+   COLOUR and TYPE: aluminium and graphite, one orange pointer; Geist + Geist Mono for readouts.
+   LAYOUT: stage fills the left, a narrow instrument rail of controls on the right; stacks on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1b1c1f);--stage:light-dark(#dcdee2,#0e0f11);
+  --ink:light-dark(#111214,#eceef1);--muted:light-dark(#5d6168,#9a9ea6);--line:light-dark(#cfd2d7,#2b2d31);
+  --accent:#ff4f00;--accent-ink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:100vh}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 35%,light-dark(#f3f4f6,#1c1e22) 0%,var(--stage) 70%);min-height:420px;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.top{position:absolute;left:24px;top:20px;right:24px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:36ch}
+.home{display:inline-block;margin-bottom:8px;color:var(--muted);font-size:14px;text-decoration:none;pointer-events:auto}.home:hover{color:var(--ink)}
+.readout{font:500 13px/1.4 "Geist Mono",ui-monospace,monospace;color:var(--muted);text-align:right;white-space:nowrap}
+.readout b{color:var(--ink);font-weight:500}
+.drop{position:absolute;inset:12px;border:2px dashed var(--accent);border-radius:18px;display:none;place-items:center;font-size:20px;font-weight:600;background:color-mix(in srgb,var(--stage) 70%,transparent);pointer-events:none}
+.stage.dragging .drop{display:grid}
+.hint{position:absolute;left:24px;bottom:18px;color:var(--muted);font-size:13px;pointer-events:none}
+.spinbtn{position:absolute;right:20px;bottom:16px;display:flex;gap:8px}
+.rail{background:var(--panel);border-left:1px solid var(--line);padding:20px 22px 28px;display:flex;flex-direction:column;gap:22px;overflow-y:auto;max-height:100vh}
+.group{display:flex;flex-direction:column;gap:12px}
+.group>h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+.field label{font-size:15px}
+.field output{font:500 13px "Geist Mono",ui-monospace,monospace;color:var(--muted)}
+.field input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0}
+select,input[type=color]{font:inherit;font-size:16px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+input[type=color]{width:52px;padding:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;height:40px;border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.round{width:44px;padding:0;border-radius:999px;background:var(--panel)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.file{position:relative}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.note{font-size:13px;color:var(--muted);margin:0}
+.status{font-size:13px;min-height:1.4em;margin:0;color:var(--muted)}
+.status.err{color:var(--accent)}
+.thumb{display:flex;gap:12px;align-items:center}
+.thumb canvas{width:56px;height:56px;border-radius:10px;border:1px solid var(--line);background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/12px 12px}
+.thumb span{font-size:14px;overflow-wrap:anywhere}
+@media (max-width:860px){.app{grid-template-columns:1fr}.stage{height:62vh;min-height:360px}.rail{border-left:0;border-top:1px solid var(--line);max-height:none}}
+@media (max-width:600px){h1{font-size:26px}.sub{display:none}.top{left:16px;right:16px;top:14px}.hint{left:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage" aria-label="3D preview">
+    <canvas id="view"></canvas>
+    <div class="top">
+      <div><a class="home" id="home" href="/" hidden>← Ryan Sandan</a><h1>Image to 3D</h1><p class="sub">Drop in a logo or icon with a transparent background. It comes out as a solid, spinnable object.</p></div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <div class="drop">Drop image to extrude</div>
+    <p class="hint">Drag to orbit · scroll or pinch to zoom</p>
+    <div class="spinbtn">
+      <button class="btn round" id="resetView" type="button" aria-label="Reset view" title="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="btn round" id="spinToggle" type="button" aria-pressed="true" aria-label="Pause spin" title="Pause spin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path id="spinIcon" d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+  </section>
+
+  <aside class="rail" aria-label="Controls">
+    <div class="group">
+      <h2>Image</h2>
+      <div class="thumb"><canvas id="thumb" width="112" height="112"></canvas><span id="fileName">Sample badge</span></div>
+      <div class="row">
+        <span class="btn file">Choose image<input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"></span>
+        <button class="btn" id="sampleBtn" type="button">Use sample</button>
+      </div>
+      <p class="note">PNG with a transparent background works best. For a JPG on a plain background, pick Color under Cutout.</p>
+    </div>
+
+    <div class="group">
+      <h2>Cutout</h2>
+      <div class="seg" role="group" aria-label="Cutout mode">
+        <button type="button" data-mode="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-mode="alpha" aria-pressed="false" title="Use the image's transparency">Alpha</button>
+        <button type="button" data-mode="key" aria-pressed="false" title="Remove the background color">Color</button>
+        <button type="button" data-mode="none" aria-pressed="false" title="Keep the whole rectangle">Full</button>
+      </div>
+      <div class="field" id="tolField"><label for="tol">Color tolerance</label><output id="tolOut"></output><input id="tol" type="range" min="2" max="120" value="40"></div>
+      <div class="field"><label for="detail">Outline detail</label><output id="detailOut"></output><input id="detail" type="range" min="96" max="512" step="16" value="320"></div>
+      <div class="field"><label for="smooth">Edge smoothing</label><output id="smoothOut"></output><input id="smooth" type="range" min="0" max="3" step="1" value="2"></div>
+    </div>
+
+    <div class="group">
+      <h2>Shape</h2>
+      <div class="field"><label for="depth">Thickness</label><output id="depthOut"></output><input id="depth" type="range" min="2" max="60" value="14"></div>
+      <div class="field"><label for="bevel">Rounded edge</label><output id="bevelOut"></output><input id="bevel" type="range" min="0" max="20" value="6"></div>
+    </div>
+
+    <div class="group">
+      <h2>Look</h2>
+      <div class="row"><label for="edgeColor" style="flex:1">Side color</label><input id="edgeColor" type="color" value="#cccccc"><button class="btn" id="autoEdge" type="button">Auto</button></div>
+      <div class="row"><label for="backMode" style="flex:1">Back face</label>
+        <select id="backMode"><option value="mirror">Mirrored image</option><option value="solid">Side color</option></select></div>
+      <div class="row"><label for="finish" style="flex:1">Finish</label>
+        <select id="finish"><option value="matte">Matte</option><option value="satin" selected>Satin</option><option value="gloss">Gloss</option><option value="metal">Metallic</option></select></div>
+      <div class="field"><label for="speed">Spin speed</label><output id="speedOut"></output><input id="speed" type="range" min="0" max="100" value="35"></div>
+    </div>
+
+    <div class="group">
+      <h2>Export</h2>
+      <button class="btn primary" id="exportBtn" type="button">Download GLB</button>
+      <p class="status" id="status"></p>
+      <p class="note" id="exportNote">Saves a .zip with your .glb inside. GLB opens in Blender, Windows 3D Viewer, model-viewer, three.js and most 3D tools.</p>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = { img:null, name:'Sample badge', mode:'auto', spin:true, edgeAuto:true, stats:'' };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduceMotion) S.spin = false;
+
+/* ---------- renderer / scene ---------- */
+const canvas = $('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, preserveDrawingBuffer:false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 1.2; controls.maxDistance = 14;
+function resetView(){ camera.position.set(0, 0.35, 5.4); controls.target.set(0, 0, 0); controls.update(); }
+resetView();
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.5, 4, 3.5);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+Object.assign(key.shadow.camera, { left:-2.5, right:2.5, top:2.5, bottom:-2.5, near:0.5, far:15 });
+key.shadow.bias = -0.0005;
+scene.add(key, new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.55));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity:0.16 }));
+ground.rotation.x = -Math.PI/2; ground.position.y = -1.25; ground.receiveShadow = true; scene.add(ground);
+const pivot = new THREE.Group(); scene.add(pivot);
+let mesh = null, materials = [], texture = null;
+
+function resize(){
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement);
+
+let last = performance.now();
+renderer.setAnimationLoop(t => {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (S.spin) pivot.rotation.y += dt * (+$('speed').value / 100) * 2.4;
+  controls.update(); renderer.render(scene, camera);
+});
+
+/* ---------- sample image (original artwork) ---------- */
+function sampleImage(){
+  const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d');
+  g.translate(300, 300);
+  const star = (R, r, n) => { g.beginPath(); for (let i = 0; i < n*2; i++){ const a = -Math.PI/2 + i*Math.PI/n, rad = i%2 ? r : R; g.lineTo(Math.cos(a)*rad, Math.sin(a)*rad); } g.closePath(); };
+  star(285, 225, 12); g.fillStyle = '#1b1c20'; g.fill();
+  g.beginPath(); g.arc(0, 0, 200, 0, Math.PI*2); const grad = g.createRadialGradient(-60, -70, 20, 0, 0, 210);
+  grad.addColorStop(0, '#ff9a4d'); grad.addColorStop(1, '#e2520f'); g.fillStyle = grad; g.fill();
+  g.save(); g.beginPath(); g.arc(0, 0, 200, 0, Math.PI*2); g.clip();
+  g.strokeStyle = '#1b1c20'; g.lineWidth = 12; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-200, 0); g.lineTo(200, 0); g.stroke();
+  g.beginPath(); g.moveTo(0, -200); g.lineTo(0, 200); g.stroke();
+  g.beginPath(); g.ellipse(-205, 0, 120, 175, 0, -Math.PI/2.6, Math.PI/2.6); g.stroke();
+  g.beginPath(); g.ellipse(205, 0, 120, 175, 0, Math.PI - Math.PI/2.6, Math.PI + Math.PI/2.6); g.stroke();
+  g.restore(); g.strokeStyle = '#1b1c20';
+  g.beginPath(); g.arc(0, 0, 200, 0, Math.PI*2); g.lineWidth = 10; g.stroke();
+  return c;
+}
+
+/* ---------- mask from image ---------- */
+function rasterize(src, maxSide){
+  const w0 = src.naturalWidth || src.width || 1024, h0 = src.naturalHeight || src.height || 1024;
+  const k = Math.min(1, maxSide / Math.max(w0, h0));
+  const w = Math.max(2, Math.round(w0*k)), h = Math.max(2, Math.round(h0*k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(src, 0, 0, w, h);
+  return { c, w, h, data: g.getImageData(0, 0, w, h).data };
+}
+function hasAlpha(d){ let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) n++; return n > d.length/4 * 0.01; }
+function cornerColor(d, w, h){
+  const pts = [0, w-1, (h-1)*w, (h-1)*w + w-1]; let r=0,g=0,b=0;
+  for (const p of pts){ r += d[p*4]; g += d[p*4+1]; b += d[p*4+2]; } return [r/4, g/4, b/4];
+}
+function buildMask(r){
+  const { w, h, data:d } = r, m = new Uint8Array(w*h);
+  let mode = S.mode; if (mode === 'auto') mode = hasAlpha(d) ? 'alpha' : 'key';
+  S.effMode = mode;
+  if (mode === 'none'){ m.fill(1); return m; }
+  if (mode === 'alpha'){ for (let i = 0; i < w*h; i++) m[i] = d[i*4+3] > 127 ? 1 : 0; return m; }
+  const [kr, kg, kb] = cornerColor(d, w, h), tol = +$('tol').value, t2 = tol*tol*3;
+  for (let i = 0; i < w*h; i++){
+    const dr = d[i*4]-kr, dg = d[i*4+1]-kg, db = d[i*4+2]-kb;
+    m[i] = (d[i*4+3] > 127 && dr*dr + dg*dg + db*db > t2) ? 1 : 0;
+  }
+  return m;
+}
+
+/* ---------- marching squares -> closed loops ---------- */
+const CASES = {1:[['L','B']],2:[['B','R']],3:[['L','R']],4:[['T','R']],5:[['L','B'],['T','R']],6:[['T','B']],7:[['L','T']],
+  8:[['L','T']],9:[['T','B']],10:[['L','T'],['B','R']],11:[['T','R']],12:[['L','R']],13:[['B','R']],14:[['L','B']]};
+function traceLoops(m, w, h){
+  const W = w + 2, H = h + 2, at = (x, y) => (x < 1 || y < 1 || x > w || y > h) ? 0 : m[(y-1)*w + (x-1)];
+  const adj = new Map(), pt = new Map();
+  const P = (x2, y2) => { const k = y2*(2*W+2) + x2; if (!pt.has(k)) pt.set(k, [x2/2 - 1, y2/2 - 1]); return k; };
+  const link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
+  for (let y = 0; y < H-1; y++) for (let x = 0; x < W-1; x++){
+    const c = at(x,y)*8 + at(x+1,y)*4 + at(x+1,y+1)*2 + at(x,y+1);
+    const segs = CASES[c]; if (!segs) continue;
+    const E = { T:P(2*x+1, 2*y), R:P(2*x+2, 2*y+1), B:P(2*x+1, 2*y+2), L:P(2*x, 2*y+1) };
+    for (const [a, b] of segs) link(E[a], E[b]);
+  }
+  const seen = new Set(), loops = [];
+  for (const start of adj.keys()){
+    if (seen.has(start)) continue;
+    const loop = []; let prev = -1, cur = start;
+    while (cur !== undefined && !seen.has(cur)){
+      seen.add(cur); loop.push(pt.get(cur));
+      const nb = adj.get(cur); const next = nb[0] !== prev ? nb[0] : nb[1];
+      prev = cur; cur = next;
+    }
+    if (loop.length > 3) loops.push(loop);
+  }
+  return loops;
+}
+function chaikin(p, n){
+  for (let k = 0; k < n; k++){
+    const q = [];
+    for (let i = 0; i < p.length; i++){ const a = p[i], b = p[(i+1) % p.length];
+      q.push([a[0]*.75 + b[0]*.25, a[1]*.75 + b[1]*.25], [a[0]*.25 + b[0]*.75, a[1]*.25 + b[1]*.75]); }
+    p = q;
+  }
+  return p;
+}
+function simplify(p, eps){
+  if (p.length < 8) return p;
+  const dp = (pts, lo, hi, keep) => {
+    let max = 0, idx = -1; const [ax, ay] = pts[lo], [bx, by] = pts[hi], dx = bx-ax, dy = by-ay, L = Math.hypot(dx, dy) || 1;
+    for (let i = lo+1; i < hi; i++){ const d = Math.abs((pts[i][0]-ax)*dy - (pts[i][1]-ay)*dx) / L; if (d > max){ max = d; idx = i; } }
+    if (max > eps){ keep[idx] = 1; dp(pts, lo, idx, keep); dp(pts, idx, hi, keep); }
+  };
+  const mid = p.length >> 1, keep = new Uint8Array(p.length); keep[0] = keep[mid] = keep[p.length-1] = 1;
+  dp(p, 0, mid, keep); dp(p, mid, p.length-1, keep);
+  const out = p.filter((_, i) => keep[i]); return out.length >= 3 ? out : p;
+}
+const area = p => { let a = 0; for (let i = 0, j = p.length-1; i < p.length; j = i++) a += (p[j][0]+p[i][0]) * (p[j][1]-p[i][1]); return a/2; };
+function inside(pnt, poly){
+  let c = false; const [x, y] = pnt;
+  for (let i = 0, j = poly.length-1; i < poly.length; j = i++){
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj-xi)*(y-yi)/(yj-yi) + xi) c = !c;
+  }
+  return c;
+}
+
+/* ---------- geometry ---------- */
+function buildShapes(m, w, h){
+  const smooth = +$('smooth').value;
+  let loops = traceLoops(m, w, h).map(l => simplify(chaikin(l, smooth), 0.45 + smooth*0.3));
+  const minArea = Math.max(4, w*h*0.00004);
+  loops = loops.map(l => ({ pts:l, a:Math.abs(area(l)) })).filter(l => l.a > minArea).sort((a, b) => b.a - a.a);
+  for (const L of loops){
+    L.parents = loops.filter(o => o !== L && o.a > L.a && inside(L.pts[0], o.pts));
+    L.depth = L.parents.length;
+  }
+  const s = 2.2 / Math.max(w, h), toV = ([x, y]) => new THREE.Vector2((x - w/2)*s, -(y - h/2)*s);
+  const shapes = [], byLoop = new Map();
+  for (const L of loops) if (L.depth % 2 === 0){ const sh = new THREE.Shape(L.pts.map(toV)); shapes.push(sh); byLoop.set(L, sh); }
+  for (const L of loops) if (L.depth % 2 === 1){
+    const parent = L.parents.filter(o => o.depth === L.depth - 1).sort((a, b) => a.a - b.a)[0];
+    if (parent && byLoop.has(parent)) byLoop.get(parent).holes.push(new THREE.Path(L.pts.map(toV)));
+  }
+  return { shapes, sx:w*s, sy:h*s };
+}
+function makeGeometry(shapes, sx, sy){
+  const depth = +$('depth').value / 100, bev = +$('bevel').value / 400;
+  const uvAt = (x, y) => new THREE.Vector2(x/sx + 0.5, y/sy + 0.5);
+  const UVGenerator = {
+    generateTopUV(g, v, a, b, c){ return [uvAt(v[a*3], v[a*3+1]), uvAt(v[b*3], v[b*3+1]), uvAt(v[c*3], v[c*3+1])]; },
+    generateSideWallUV(g, v, a, b, c, d){ return [a, b, c, d].map(i => uvAt(v[i*3], v[i*3+1])); }
+  };
+  const geo = new THREE.ExtrudeGeometry(shapes, { depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev,
+    bevelOffset: -bev, bevelSegments: 4, curveSegments: 1, steps: 1, UVGenerator });
+  // split caps into front / back so each can get its own material: groups 0 front, 1 back, 2 sides
+  const pos = geo.attributes.position.array, uv = geo.attributes.uv.array;
+  // ExtrudeGeometry adds a caps group (0) and a sides group (1) for every shape
+  const F = { p:[], u:[] }, B = { p:[], u:[] }, SD = { p:[], u:[] };
+  const copy = (dst, i) => { dst.p.push(pos[i*3], pos[i*3+1], pos[i*3+2]); dst.u.push(uv[i*2], uv[i*2+1]); };
+  for (const gp of geo.groups){
+    if (gp.materialIndex === 0){
+      for (let i = gp.start; i < gp.start + gp.count; i += 3){
+        const z = (pos[i*3+2] + pos[i*3+5] + pos[i*3+8]) / 3, dst = z > depth/2 ? F : B;
+        copy(dst, i); copy(dst, i+1); copy(dst, i+2);
+      }
+    } else for (let i = gp.start; i < gp.start + gp.count; i++) copy(SD, i);
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute([...F.p, ...B.p, ...SD.p], 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute([...F.u, ...B.u, ...SD.u], 2));
+  const nf = F.p.length/3, nb = B.p.length/3, ns = SD.p.length/3;
+  out.addGroup(0, nf, 0); out.addGroup(nf, nb, 1); out.addGroup(nf + nb, ns, 2);
+  out.computeVertexNormals(); out.translate(0, 0, -depth/2); geo.dispose();
+  return out;
+}
+
+/* ---------- materials ---------- */
+function edgeColorFrom(r, m){
+  const { w, h, data:d } = r; let R = 0, G = 0, Bc = 0, n = 0;
+  for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++){
+    const i = y*w + x; if (!m[i]) continue;
+    if (m[i-1] && m[i+1] && m[i-w] && m[i+w]) continue;
+    R += d[i*4]; G += d[i*4+1]; Bc += d[i*4+2]; n++;
+  }
+  if (!n) return '#cccccc';
+  const hx = v => Math.round(v/n).toString(16).padStart(2, '0'); return '#' + hx(R) + hx(G) + hx(Bc);
+}
+function makeTexture(src, bg){
+  const w0 = src.naturalWidth || src.width || 1024, h0 = src.naturalHeight || src.height || 1024, k = Math.min(1, 2048/Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0*k); c.height = Math.round(h0*k);
+  const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+const FIN = { matte:{ roughness:.85, metalness:0 }, satin:{ roughness:.45, metalness:0 }, gloss:{ roughness:.12, metalness:0, clearcoat:1, clearcoatRoughness:.08 }, metal:{ roughness:.28, metalness:.85 } };
+function makeMaterials(){
+  materials.forEach(mt => mt.dispose());
+  const f = FIN[$('finish').value], edge = new THREE.Color($('edgeColor').value).convertSRGBToLinear();
+  const mk = o => new THREE.MeshPhysicalMaterial(Object.assign({ envMapIntensity: f.metalness ? 1 : 0.55 }, f, o));
+  const front = mk({ map:texture, name:'front' });
+  const back = $('backMode').value === 'mirror' ? mk({ map:texture, name:'back' }) : mk({ color:edge, name:'back' });
+  const side = mk({ color:edge, name:'side' });
+  materials = [front, back, side];
+  if (mesh) mesh.material = materials;
+}
+
+/* ---------- build pipeline ---------- */
+let pending = 0;
+function rebuild(full){
+  if (!S.img) return;
+  clearTimeout(pending);
+  pending = setTimeout(() => {
+    const t0 = performance.now();
+    try {
+      const r = rasterize(S.img, +$('detail').value), m = buildMask(r);
+      if (S.edgeAuto) $('edgeColor').value = edgeColorFrom(r, m);
+      const { shapes, sx, sy } = buildShapes(m, r.w, r.h);
+      if (!shapes.length) { status('No shape found. Try a different cutout mode or tolerance.', true); return; }
+      if (full || !texture){ if (texture) texture.dispose(); texture = makeTexture(S.img, $('edgeColor').value); }
+      const geo = makeGeometry(shapes, sx, sy);
+      if (mesh){ mesh.geometry.dispose(); pivot.remove(mesh); }
+      mesh = new THREE.Mesh(geo, materials); mesh.castShadow = true; mesh.name = 'extruded';
+      makeMaterials(); pivot.add(mesh);
+      geo.computeBoundingBox(); const bb = geo.boundingBox; ground.position.y = bb.min.y - 0.12;
+      const tris = geo.attributes.position.count / 3;
+      $('readout').innerHTML = '';
+      const add = (k, v) => { const d = document.createElement('div'); d.append(k + ' '); const b = document.createElement('b'); b.textContent = v; d.append(b); $('readout').append(d); };
+      add('triangles', tris.toLocaleString()); add('cutout', S.effMode === 'key' ? 'color' : S.effMode === 'alpha' ? 'transparency' : 'full');
+      add('built in', Math.round(performance.now() - t0) + ' ms');
+      $('tolField').style.display = (S.mode === 'key' || (S.mode === 'auto' && S.effMode === 'key')) ? '' : 'none';
+      status('');
+    } catch (e){ status('Could not build this image: ' + (e && e.message || e), true); }
+  }, full ? 0 : 60);
+}
+function status(msg, err){ $('status').textContent = msg; $('status').classList.toggle('err', !!err); }
+function setImage(src, name){
+  S.img = src; S.name = name; S.edgeAuto = true; $('fileName').textContent = name;
+  const tc = $('thumb'), g = tc.getContext('2d'); g.clearRect(0, 0, 112, 112);
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, k = 104/Math.max(w, h);
+  g.drawImage(src, (112 - w*k)/2, (112 - h*k)/2, w*k, h*k);
+  rebuild(true);
+}
+function loadFile(file){
+  if (!file || !/^image\//.test(file.type)) { status('That file is not an image.', true); return; }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    if (!img.naturalWidth){ img.width = 1024; img.height = 1024; }
+    setImage(img, file.name);
+  };
+  img.onerror = () => status('Could not read that image.', true);
+  img.src = url;
+}
+
+/* ---------- export: GLB inside a zip ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipOne(name, data){
+  const nm = new TextEncoder().encode(name), crc = crc32(data), n = data.length;
+  const lh = new DataView(new ArrayBuffer(30)), ch = new DataView(new ArrayBuffer(46)), end = new DataView(new ArrayBuffer(22));
+  [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,0,2],[12,0x21,2],[14,crc,4],[18,n,4],[22,n,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,s]) => s === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,0,2],[14,0x21,2],[16,crc,4],[20,n,4],[24,n,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]].forEach(([o,v,s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+  const cdOff = 30 + nm.length + n, cdLen = 46 + nm.length;
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,cdLen,4],[16,cdOff,4],[20,0,2]].forEach(([o,v,s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([lh, nm, data, ch, nm, end], { type:'application/zip' });
+}
+function exportGLB(){
+  return new Promise((res, rej) => {
+    if (!mesh) return rej(new Error('Nothing to export yet'));
+    const out = new THREE.Mesh(mesh.geometry, materials); out.name = baseName();
+    new THREE.GLTFExporter().parse(out, r => res(new Uint8Array(r)), { binary:true, onlyVisible:false, maxTextureSize:2048 });
+  });
+}
+const baseName = () => (S.name.replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim() || 'model').slice(0, 60);
+window.__img3d = { exportGLB, zipOne, pose:a => { S.spin = false; syncSpin(); pivot.rotation.y = a; }, sample:() => sampleImage().toDataURL('image/png') };
+
+let downloads = null;
+const framed = (() => { try { return window.self !== window.top; } catch (e){ return true; } })();
+function directDownload(name, bytes){
+  const url = URL.createObjectURL(new Blob([bytes], { type:'model/gltf-binary' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+$('exportBtn').addEventListener('click', async () => {
+  if (!downloads && framed){ status('Downloads are not available in this view.', true); return; }
+  $('exportBtn').disabled = true; status('Building GLB…');
+  try {
+    const glb = await exportGLB(), name = baseName();
+    if (!downloads){ directDownload(name + '.glb', glb); status('Downloaded ' + name + '.glb (' + (glb.length/1024/1024).toFixed(1) + ' MB).'); return; }
+    await downloads.save({ filename: name + '-3d.zip', data: zipOne(name + '.glb', glb) });
+    status('Saved ' + name + '-3d.zip (' + (glb.length/1024/1024).toFixed(1) + ' MB GLB inside).');
+  } catch (e){
+    const c = e && e.code;
+    status(c === 'declined' ? 'Download cancelled.' : c === 'rate_limited' ? 'A save is already in progress. Try again in a moment.' : 'Could not save: ' + (e && e.message || c || e), c !== 'declined');
+  } finally { $('exportBtn').disabled = false; }
+});
+(async () => {
+  if (!framed) $('home').hidden = false;
+  try { downloads = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads') : null; } catch (e){ downloads = null; }
+  if (!downloads && framed){ $('exportBtn').disabled = true; $('exportNote').textContent = 'Downloading is not available in this view. Everything else works here.'; }
+  else if (!downloads) $('exportNote').textContent = 'Saves a .glb file. It opens in Blender, Windows 3D Viewer, model-viewer, three.js and most 3D tools.';
+})();
+
+/* ---------- controls wiring ---------- */
+const fmt = { tol:v => v, detail:v => v + ' px', smooth:v => ['off','low','medium','high'][v],
+  depth:v => Math.round(v / 2.2) + '% of width', bevel:v => v == 0 ? 'off' : (v / 8.8).toFixed(1) + '%', speed:v => v == 0 ? 'still' : v };
+for (const id of Object.keys(fmt)){
+  const el = $(id), out = $(id + 'Out'); const show = () => { if (out) out.textContent = fmt[id](+el.value); }; show();
+  el.addEventListener('input', () => { show(); if (id !== 'speed') rebuild(false); });
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  S.mode = b.dataset.mode; rebuild(true);
+}));
+$('edgeColor').addEventListener('input', () => { S.edgeAuto = false; if (texture) texture.dispose(); texture = makeTexture(S.img, $('edgeColor').value); makeMaterials(); });
+$('autoEdge').addEventListener('click', () => { S.edgeAuto = true; rebuild(true); });
+$('backMode').addEventListener('change', makeMaterials);
+$('finish').addEventListener('change', makeMaterials);
+$('fileInput').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+$('sampleBtn').addEventListener('click', () => setImage(sampleImage(), 'Sample badge'));
+$('resetView').addEventListener('click', () => { resetView(); pivot.rotation.y = 0; });
+const syncSpin = () => { const b = $('spinToggle'); b.setAttribute('aria-pressed', S.spin); b.setAttribute('aria-label', S.spin ? 'Pause spin' : 'Spin'); b.title = b.getAttribute('aria-label');
+  $('spinIcon').setAttribute('d', S.spin ? 'M8 5v14M16 5v14' : 'M7 4.5v15l12-7.5z'); $('spinIcon').setAttribute('fill', S.spin ? 'none' : 'currentColor'); };
+$('spinToggle').addEventListener('click', () => { S.spin = !S.spin; syncSpin(); }); syncSpin();
+const stage = $('stage');
+['dragenter','dragover'].forEach(ev => stage.addEventListener(ev, e => { e.preventDefault(); stage.classList.add('dragging'); }));
+['dragleave','drop'].forEach(ev => stage.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === stage) stage.classList.remove('dragging'); }));
+stage.addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+window.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (f) loadFile(f); });
+
+resize();
+setImage(sampleImage(), 'Sample badge');
+}
+</script>
+</body>
+</html>

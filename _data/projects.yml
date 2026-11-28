@@ -5,6 +5,7 @@
 - name: Yahoo! NBA Fantasy Dashboard
   date: "Fall '24 – Present"
   featured: true
+  wide: true
   image: https://raw.githubusercontent.com/rsandan/nba-fantasy-dashboard/main/cover.jpg
   alt: "Phone screens of the fantasy dashboard: home game plan, weekly matchup odds, trade hub and standings"
   summary: "Mobile-first Streamlit app for any Yahoo fantasy basketball league. Sign in with Yahoo, pick a league, and it adapts to that league's scoring."
@@ -47,6 +48,26 @@
       url: /hoops-data-lab/
     - label: Code
       url: https://github.com/rsandan/rsandan.github.io/tree/master/hoops-data-lab
+
+- name: Image to 3D
+  date: "Fall '26"
+  featured: true
+  image: /img/other/image-to-3d.webp
+  alt: "A flat basketball badge on the left and the same badge as a rotating 3D model on the right"
+  summary: "A browser tool that turns any logo or icon into a 3D model you can spin, tweak and download. Try it with your own image, no install needed."
+  bullets:
+    - lead: Traces the outline
+      text: from transparency or a removed background color, holes included
+    - lead: Extrudes it into a solid
+      text: with adjustable thickness, rounded edges and finish
+    - lead: Exports a GLB file
+      text: that opens in Blender and most 3D tools
+  tags: [JavaScript, three.js, WebGL, Marching Squares, glTF]
+  links:
+    - label: Try it
+      url: /image-to-3d/
+    - label: Code
+      url: https://github.com/rsandan/rsandan.github.io/tree/master/image-to-3d
 
 - name: "Next Man Up: Player Archetypes and Style Comps Across Five Leagues"
   date: "Summer '24 – Fall '26"
