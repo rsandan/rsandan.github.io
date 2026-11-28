@@ -4,6 +4,28 @@
   @include mobile {
     padding-top: 40px;
   }
+  &__avatar {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 3px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    img {
+      display: block;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    @include mobile {
+      margin-bottom: 16px;
+      img {
+        width: 72px;
+        height: 72px;
+      }
+    }
+  }
   &__hello {
     color: var(--muted);
     font-size: 1.25rem;
