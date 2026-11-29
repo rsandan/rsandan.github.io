@@ -1,7 +1,7 @@
 <header class="hero container" id="top">
   <div class="banner" role="region" aria-roledescription="carousel" aria-label="Header photos">
     {% for slide in site.data.banner %}
-    <img class="banner__slide{% if forloop.first %} is-active{% endif %}" src="{{ site.baseurl }}{{ slide.src }}" alt="{{ slide.alt }}"{% unless forloop.first %} loading="lazy"{% endunless %}{% unless forloop.first %} aria-hidden="true"{% endunless %}>
+    <img class="banner__slide{% if forloop.first %} is-active{% endif %}" src="{{ site.baseurl }}{{ slide.src }}" alt="{{ slide.alt }}"{% if slide.position %} style="object-position: {{ slide.position }}"{% endif %}{% unless forloop.first %} loading="lazy"{% endunless %}{% unless forloop.first %} aria-hidden="true"{% endunless %}>
     {% endfor %}
     {% if site.data.banner.size > 1 %}
     <div class="banner__dots">

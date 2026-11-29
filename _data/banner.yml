@@ -1,12 +1,13 @@
 # Header slideshow images, shown in this order. Swap src/alt to change them.
-# Best size: about 1600 x 400 pixels (4:1), saved as .webp or .jpg.
+# Best size: about 1800 x 600 pixels, saved as .webp or .jpg. The banner crops
+# to a wide strip, so keep the subject near the middle. "position" (optional)
+# picks which part stays visible when it crops, e.g. "center 10%" keeps the top.
 - src: /img/banner/1.webp
   alt: "Disney's Burbank campus with the Hollywood sign in the hills"
-- src: /img/banner/2.webp
-  alt: "Sunset over hills with palm trees"
-- src: /img/banner/3.webp
-  alt: "Hardwood basketball court"
-- src: /img/banner/4.webp
-  alt: "Connected data points on a dark background"
-- src: /img/banner/5.webp
-  alt: "Beach and ocean under a blue sky"
+- src: /img/banner/berkeley.webp
+  alt: "Illustration of UC Berkeley's Campanile at sunset over the Bay Bridge"
+  position: "center 62%"
+- src: /img/banner/computing-center.webp
+  alt: "Campus computing center with students walking across the plaza"
+- src: /img/banner/jersey-city.webp
+  alt: "Grove Street pedestrian plaza in Jersey City"
