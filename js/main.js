@@ -42,7 +42,7 @@
     var stop = function () { clearInterval(timer); timer = null; };
     var start = function () {
       if (reduceMotion || slides.length < 2 || timer) return;
-      timer = setInterval(function () { show(current + 1); }, 5000);
+      timer = setInterval(function () { show(current + 1); }, 1500);
     };
     dots.forEach(function (d, k) { d.addEventListener('click', function () { stop(); show(k); start(); }); });
     banner.addEventListener('mouseenter', stop);
