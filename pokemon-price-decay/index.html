@@ -31,6 +31,12 @@
   td.n, th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .drop { color:var(--accent); font-weight:700; }
   .scroll { overflow-x:auto; }
+  .strip { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin:0 0 14px; }
+  @media (max-width:600px) { .strip { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .strip figure { margin:0; text-align:center; }
+  .strip img { width:100%; height:auto; aspect-ratio:733/1024; border-radius:4.5% / 3.3%; display:block; background:var(--soft); box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  .strip figcaption { font-size:.86rem; margin-top:8px; line-height:1.35; }
+  .strip figcaption b { display:block; color:var(--accent); font-size:1.05rem; }
   .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:10px 14px; display:inline-block; overflow-x:auto; max-width:100%; }
   ul.road { padding-left:20px; } ul.road li { margin:4px 0; }
   .done { color:#15803d; font-weight:600; }
@@ -50,6 +56,12 @@
 
   <h2>What happened to one set</h2>
   <p>Pokémon's 30th Celebration set launched September 16, 2026. Early prices from public price trackers show how steep the first weeks can be:</p>
+  <div class="strip">
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/048/high.png" alt="Pikachu 048/128 card from Pokémon 30th Celebration" loading="lazy" width="733" height="1024" onerror="this.closest('figure').remove()"><figcaption><b>−95%</b>Pikachu 048/128</figcaption></figure>
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/053/high.png" alt="Pikachu ex 053/128 card from Pokémon 30th Celebration" loading="lazy" width="733" height="1024" onerror="this.closest('figure').remove()"><figcaption><b>−90%</b>Pikachu ex 053/128</figcaption></figure>
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/043/high.png" alt="Pikachu 043/128 card from Pokémon 30th Celebration" loading="lazy" width="733" height="1024" onerror="this.closest('figure').remove()"><figcaption><b>−89%</b>Pikachu 043/128</figcaption></figure>
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/152/high.png" alt="Mew ex 152/128 card from Pokémon 30th Celebration" loading="lazy" width="733" height="1024" onerror="this.closest('figure').remove()"><figcaption><b>about −70%</b>Mew ex 152/128</figcaption></figure>
+  </div>
   <div class="card scroll">
     <table>
       <thead><tr><th>Card</th><th>Rarity</th><th class="n">Launch week</th><th class="n">Weeks later</th><th class="n">Change</th></tr></thead>
@@ -65,7 +77,7 @@
     <a href="https://thehobbybin.com/products/pikachu-048-30th-celebration">The Hobby Bin</a>,
     <a href="https://tcgwatchtower.com/pokemon/sets/mega-evolution/30th-celebration/cards/pikachu-ex-053">TCG Watchtower</a> and
     <a href="https://www.tcgplayer.com/product/717605/pokemon-me-30th-celebration-mew-ex-152-128">TCGplayer</a>.
-    The Mew ex launch figure is implied from TCGplayer's reported change since release. These are spot checks from different trackers, which is exactly why this project collects its own consistent daily series.</p>
+    Card images from <a href="https://tcgdex.dev">TCGdex</a>. The Mew ex launch figure is implied from TCGplayer's reported change since release. These are spot checks from different trackers, which is exactly why this project collects its own consistent daily series.</p>
   <p>The pattern is clear: common rares fell about 90% within a few weeks, while the chase card held a much larger share of its value. The open questions are how consistent that is across sets and how to tell, in real time, that a card has reached its floor.</p>
 
   <h2>The model</h2>
