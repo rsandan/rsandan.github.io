@@ -28,8 +28,9 @@
 
 - name: "Box Score to Cardboard: Do NBA Games Move Card Prices?"
   date: "Winter '26"
+  featured: true
   image: /img/featured/box-score-to-cardboard.jpg
-  alt: "Chart of simulated card price changes around breakout games, injuries and trades, with planted and recovered effects"
+  alt: "Box Score to Cardboard cover: simulated card price moves after breakout games, injuries and trades"
   summary: "An event study of how basketball card prices react to breakout games, injuries and trades, borrowing the method finance uses to measure how stocks react to news."
   bullets:
     - lead: "Breakout detection:"
@@ -48,8 +49,9 @@
 
 - name: "After the Pull: How Pokémon Card Prices Settle"
   date: "Winter '26"
+  featured: true
   image: /img/featured/pokemon-price-decay.jpg
-  alt: "Fitted price-decay curves by rarity on a log scale, from launch price down to each rarity's floor"
+  alt: "After the Pull cover: price-decay curves by rarity and a 95% drop for Pikachu 048/128"
   summary: "New Pokémon cards open at hype prices and fall fast. This fits a decay curve to every card to measure how far it drops, how fast, and when it has bottomed out."
   bullets:
     - lead: "Real example:"
@@ -68,8 +70,9 @@
 
 - name: "Snap and Price: Trading Card Scanner"
   date: "Winter '26"
+  featured: true
   image: /img/featured/card-scanner.jpg
-  alt: "A tilted binder page photo with nine synthetic cards, each outlined and labeled with its catalog match"
+  alt: "Snap and Price cover: a synthetic binder page with all nine cards outlined and matched"
   summary: "One photo of a binder page in, every card identified and priced out. Finds each card, straightens it, and matches it against a catalog of official card images."
   bullets:
     - lead: "Detection:"
