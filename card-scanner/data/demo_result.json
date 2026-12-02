@@ -1,0 +1,63 @@
+{
+ "simulated": true,
+ "cards_on_page": 9,
+ "cards_found": 9,
+ "identified": 9,
+ "catalog_size": 60,
+ "matches": [
+  {
+   "card_id": "card-040",
+   "similarity": 0.8512,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-016",
+   "similarity": 0.7353,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-057",
+   "similarity": 0.7681,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-059",
+   "similarity": 0.6149,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-005",
+   "similarity": 0.7653,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-030",
+   "similarity": 0.7201,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-058",
+   "similarity": 0.749,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-048",
+   "similarity": 0.7358,
+   "confidence": "high",
+   "correct": true
+  },
+  {
+   "card_id": "card-011",
+   "similarity": 0.7575,
+   "confidence": "high",
+   "correct": true
+  }
+ ]
+}
