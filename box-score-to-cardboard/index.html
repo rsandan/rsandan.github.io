@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box Score to Cardboard · NBA Card Price Event Study</title>
+<meta name="description" content="Does a 40-point game move a rookie card's price? An event study of how on-court performance, injuries and trades reach the basketball card market.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --soft:#f3f4f6; --accent:#c2410c; --up:#15803d; --down:#b91c1c; --mid:#2563eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1017; --card:#151a23; --ink:#f3f4f6; --muted:#9ca3af; --line:#252c38; --soft:#1c2330; --accent:#fb923c; --up:#4ade80; --down:#f87171; --mid:#60a5fa; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:32px 18px 56px; }
+  .status { display:inline-block; font-size:.8rem; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
+  h1 { font-size:clamp(1.9rem, 5vw, 2.6rem); line-height:1.1; letter-spacing:-.02em; margin:12px 0 10px; }
+  .lede { font-size:1.1rem; color:var(--muted); max-width:720px; margin:0 0 24px; }
+  h2 { font-size:1.3rem; margin:36px 0 10px; }
+  p, li { max-width:720px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .fig { position:relative; height:380px; }
+  @media (max-width:600px) { .fig { height:300px; } }
+  .caption { font-size:.88rem; color:var(--muted); margin:10px 2px 0; }
+  .steps { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+  @media (max-width:760px) { .steps { grid-template-columns:1fr; } }
+  .steps .card b { display:block; margin-bottom:4px; }
+  .steps .card p { margin:0; font-size:.94rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.94rem; }
+  th, td { text-align:left; padding:9px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; border-top:none; }
+  .scroll { overflow-x:auto; }
+  ul.road { padding-left:20px; }
+  ul.road li { margin:4px 0; }
+  .done { color:var(--up); font-weight:600; }
+  a { color:var(--accent); }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .links a { border:1px solid var(--line); background:var(--card); padding:8px 14px; border-radius:10px; text-decoration:none; color:var(--ink); font-weight:600; }
+  footer { color:var(--muted); font-size:.84rem; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="status">In progress · method built, real price data next</span>
+  <h1>Box Score to Cardboard</h1>
+  <p class="lede">Does a 40-point game move a rookie card's price, and for how long? This project measures how the
+    basketball card market reacts to breakout games, injuries and trades, using the same event-study method
+    finance uses to measure how stocks react to earnings.</p>
+
+  <h2>Why this question</h2>
+  <p>Card prices are a live, public bet on a player's future. Collectors react to the same news a front office
+    does, just faster and with more emotion. If the market overreacts to one big night and then fades, that
+    says something about how people read small samples, which is a question every analytics department cares
+    about. It also has a practical side: knowing how long a spike lasts tells you when to sell.</p>
+
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="card"><b>1. Find the events</b><p>Pull game logs with nba_api and flag games far above or below each
+      player's own recent Game Score baseline. Add injuries and trades from transaction logs.</p></div>
+    <div class="card"><b>2. Strip out the market</b><p>Each card's daily return minus an equal-weighted index of all
+      tracked cards. What's left (the abnormal return) is the move this player's news caused.</p></div>
+    <div class="card"><b>3. Add it up</b><p>Sum abnormal returns from 3 days before to 3 weeks after each event,
+      then average across events of the same type, with bootstrap intervals.</p></div>
+  </div>
+
+  <h2>Checking the method on simulated data</h2>
+  <div class="card">
+    <div class="fig"><canvas id="chart" aria-label="Average cumulative price change by day around three kinds of events"></canvas></div>
+    <p class="caption"><b>Simulated data, not real prices.</b> 40 fake cards over 240 days, with sparse sales and three
+      event types whose effects were planted on purpose (dashed lines). Solid lines are what the event study
+      recovered, shaded bands are 90% bootstrap intervals. The estimates landing on the planted effects is the
+      check that the pipeline works before real data goes in.</p>
+  </div>
+
+  <h2>The data problem, honestly</h2>
+  <p>Box scores are easy and free. Daily sold prices for sports cards are not, and that is the real work here.</p>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Source</th><th>What it gives</th><th>Catch</th></tr></thead>
+      <tbody>
+        <tr><td>nba_api (stats.nba.com)</td><td>Game logs for every player</td><td>Rate limits; needs polite pacing</td></tr>
+        <tr><td>Paid price-history services</td><td>Sold-price history for graded and raw cards</td><td>Licenses usually allow analysis, not republishing raw rows, so the site shows aggregates only</td></tr>
+        <tr><td>Hand-logged watchlist</td><td>Sold prices for ~30 rookie cards, checked by hand</td><td>Slow, but fully mine and enough to prove the pipeline</td></tr>
+        <tr><td>eBay sold listings</td><td>The source behind most price trackers</td><td>Scraping is likely against eBay's terms and their sold-price API is partner-only, so not used</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Roadmap</h2>
+  <ul class="road">
+    <li><span class="done">Done:</span> event study engine, breakout detection from game logs, simulation test</li>
+    <li>Pick a watchlist: 2026 rookie class base and Silver Prizm cards, raw and PSA 10</li>
+    <li>Choose a licensed price source and collect a full season of daily prices</li>
+    <li>First real results: breakout games vs injuries vs trades</li>
+    <li>Follow-ups: do PSA 10s react more than raw cards? Does the market overreact to small samples?</li>
+  </ul>
+
+  <div class="links">
+    <a href="https://github.com/rsandan/rsandan.github.io/tree/master/box-score-to-cardboard">Code ↗</a>
+    <a href="/">Back to portfolio</a>
+  </div>
+  <footer>Ryan Sandan · Built with Python (pandas, NumPy, nba_api) and Chart.js</footer>
+</main>
+<script>
+{
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const colors = { "breakout game": css("--up"), "injury": css("--down"), "trade": css("--mid") };
+  const alpha = (hex, a) => { const m = hex.match(/^#(..)(..)(..)$/); return m ? `rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},${a})` : hex; };
+  fetch("data/demo_car.json").then(r => r.json()).then(d => {
+    const sets = [];
+    for (const [name, s] of Object.entries(d.series)) {
+      const c = colors[name] || css("--accent");
+      sets.push({ label: `${name} (${s.n_events} events)`, data: s.mean, borderColor: c, backgroundColor: c, borderWidth: 2.5, pointRadius: 0, tension: .2 });
+      sets.push({ label: "_lo", data: s.lo90, borderWidth: 0, pointRadius: 0, fill: false });
+      sets.push({ label: "_hi", data: s.hi90, borderWidth: 0, pointRadius: 0, fill: "-1", backgroundColor: alpha(c, .15) });
+      sets.push({ label: "_planted", data: s.planted, borderColor: c, borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0 });
+    }
+    Chart.defaults.color = css("--muted");
+    Chart.defaults.borderColor = css("--line");
+    new Chart(document.getElementById("chart"), {
+      type: "line",
+      data: { labels: d.days, datasets: sets },
+      options: {
+        maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { labels: { filter: i => !i.text.startsWith("_"), boxWidth: 14 } },
+          tooltip: { filter: i => !i.dataset.label.startsWith("_"), callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y > 0 ? "+" : ""}${c.parsed.y.toFixed(1)}%` } }
+        },
+        scales: {
+          x: { title: { display: true, text: "Days from event" } },
+          y: { title: { display: true, text: "Price change vs market (%)" }, ticks: { callback: v => `${v > 0 ? "+" : ""}${v}%` } }
+        }
+      }
+    });
+  }).catch(() => { document.querySelector(".fig").textContent = "Chart data could not load. Run python -m src.run_demo to regenerate it."; });
+}
+</script>
+</body>
+</html>
