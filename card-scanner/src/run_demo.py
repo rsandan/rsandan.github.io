@@ -96,6 +96,15 @@ def main(seed: int = 11) -> None:
 
     correct = sum(r["correct"] for r in results)
     DATA.mkdir(exist_ok=True)
+    # Files for the interactive lab on the project page: the clean photo, the
+    # detector's corners, and a sprite sheet of the 60-card catalog.
+    cv2.imwrite(str(DATA / "demo_photo.jpg"), photo, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    thumbs = [cv2.resize(c, (90, 126), interpolation=cv2.INTER_AREA) for c in cards]
+    sprite = np.vstack([np.hstack(thumbs[r * 10:(r + 1) * 10]) for r in range(6)])
+    cv2.imwrite(str(DATA / "catalog_sprite.jpg"), sprite, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    lab = {"photo": [int(photo.shape[1]), int(photo.shape[0])], "sprite": {"cols": 10, "w": 90, "h": 126, "n": 60},
+           "cards": [{"corners": np.round(c, 1).tolist(), "match": r["card_id"]} for (c, _), r in zip(found, results)]}
+    (DATA / "demo_lab.json").write_text(json.dumps(lab))
     cv2.imwrite(str(DATA / "demo_scan.jpg"), shown, [cv2.IMWRITE_JPEG_QUALITY, 82])
     summary = {"simulated": True, "cards_on_page": 9, "cards_found": len(found),
                "identified": correct, "catalog_size": len(catalog.ids), "matches": results}

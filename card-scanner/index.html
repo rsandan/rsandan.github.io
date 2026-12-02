@@ -3,110 +3,192 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snap and Price · Trading Card Scanner</title>
-<meta name="description" content="A computer vision pipeline that finds every card in a binder page photo, identifies each one against a catalog, and attaches a market price.">
+<title>Snap and Price · Ryan Sandan</title>
+<meta name="description" content="A computer vision card scanner you can take apart: drag the corners, watch the card straighten, see its fingerprint and what it matches.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f1f5f9; --accent:#0f766e; --ok:#15803d; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0b0f14; --card:#131a22; --ink:#e2e8f0; --muted:#94a3b8; --line:#243041; --soft:#1a2330; --accent:#2dd4bf; --ok:#4ade80; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
-  main { max-width:960px; margin:0 auto; padding:32px 18px 56px; }
-  .status { display:inline-block; font-size:.8rem; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
-  h1 { font-size:clamp(1.9rem, 5vw, 2.6rem); line-height:1.1; letter-spacing:-.02em; margin:12px 0 10px; }
-  .lede { font-size:1.1rem; color:var(--muted); max-width:720px; margin:0 0 24px; }
-  h2 { font-size:1.3rem; margin:36px 0 10px; }
-  p, li { max-width:720px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
-  .demo { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:18px; align-items:start; }
-  @media (max-width:760px) { .demo { grid-template-columns:1fr; } }
-  .demo img { width:100%; height:auto; border-radius:10px; display:block; }
-  .big { font-size:2.6rem; font-weight:800; line-height:1; letter-spacing:-.02em; }
-  .caption { font-size:.88rem; color:var(--muted); margin:10px 2px 0; }
-  ol.pipe { list-style:none; padding:0; margin:0; display:grid; gap:10px; counter-reset:s; }
-  ol.pipe li { counter-increment:s; display:grid; grid-template-columns:34px minmax(0,1fr); gap:10px; max-width:none; }
-  ol.pipe li::before { content:counter(s); width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--bg); display:grid; place-items:center; font-weight:700; font-size:.9rem; }
-  ol.pipe b { display:block; }
-  ol.pipe span { color:var(--muted); font-size:.94rem; }
-  table { width:100%; border-collapse:collapse; font-size:.94rem; }
-  th, td { text-align:left; padding:9px 8px; border-top:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; border-top:none; }
-  .scroll { overflow-x:auto; }
-  ul.road { padding-left:20px; } ul.road li { margin:4px 0; }
-  .done { color:var(--ok); font-weight:600; }
-  a { color:var(--accent); }
-  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
-  .links a { border:1px solid var(--line); background:var(--card); padding:8px 14px; border-radius:10px; text-decoration:none; color:var(--ink); font-weight:600; }
-  footer { color:var(--muted); font-size:.84rem; margin-top:40px; }
+:root{color-scheme:dark;--bg:#0f0e0c;--film:#1c1a17;--ink:#ece6da;--soft:#9b9384;--safe:#ff5a1f;--ok:#7fd18b;--hair:#2c2924}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif}
+.sprockets{height:26px;background-color:var(--film);background-image:repeating-linear-gradient(90deg,transparent 0 14px,var(--bg) 14px 30px);background-size:100% 12px;background-repeat:no-repeat;background-position:0 7px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{display:flex;justify-content:space-between;gap:12px;font:13px "DM Mono",monospace;color:var(--soft);padding:14px 0}
+.top a{color:var(--ink)}
+h1{font:400 clamp(56px,10vw,120px)/.88 "Instrument Serif",Georgia,serif;margin:22px 0 14px;letter-spacing:-.01em}
+h1 i{color:var(--safe)}
+.deck{font-size:20px;max-width:640px;color:#d8d0c2;margin:0 0 30px}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;background:var(--film);padding:18px;border-radius:4px}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.label{font:500 12px "DM Mono",monospace;color:var(--soft);display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.label b{color:var(--safe);font-weight:500}
+#photo{width:100%;display:block;touch-action:none;cursor:crosshair;background:#000}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,.up{font:500 13px "DM Mono",monospace;background:transparent;color:var(--ink);border:1px solid #514b41;padding:10px 12px;min-height:44px;cursor:pointer;border-radius:3px}
+button:hover,.up:hover{border-color:var(--safe)}
+button:focus-visible,.up:focus-within{outline:2px solid var(--safe);outline-offset:2px}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.right{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-content:start}
+.panel{background:#121110;border:1px solid var(--hair);padding:12px;border-radius:3px}
+.panel.wide{grid-column:1/-1}
+#flat{width:100%;aspect-ratio:180/252;display:block;image-rendering:auto;background:#000}
+#hash{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated}
+.matches{display:grid;gap:8px}
+.m{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px;border:1px solid var(--hair);border-radius:3px}
+.m.best{border-color:var(--ok)}
+.m canvas{width:54px;height:76px;display:block}
+.m b{font:400 26px "Instrument Serif",serif}
+.m span{font:12px "DM Mono",monospace;color:var(--soft);display:block}
+.m em{font:500 14px "DM Mono",monospace;font-style:normal;white-space:nowrap}
+.status{font:13px "DM Mono",monospace;margin-top:10px;color:var(--soft);min-height:1.6em}
+.status b{color:var(--ok);font-weight:500}
+.status b.bad{color:var(--safe)}
+h2{font:400 clamp(38px,5vw,58px)/1 "Instrument Serif",serif;margin:60px 0 8px}
+.sub{color:var(--soft);max-width:700px;margin:0 0 20px}
+.frames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--film);padding:26px 4px;position:relative}
+.frames::before,.frames::after{content:"";position:absolute;left:0;right:0;height:10px;background-image:repeating-linear-gradient(90deg,transparent 0 10px,var(--bg) 10px 22px);}
+.frames::before{top:8px}.frames::after{bottom:8px}
+.frames div{background:#141311;padding:14px;border:1px solid var(--hair)}
+.frames small{font:12px "DM Mono",monospace;color:var(--safe)}
+.frames b{display:block;font:400 24px/1.1 "Instrument Serif",serif;margin:4px 0 6px}
+.frames p{margin:0;font-size:14px;color:#cfc7b8}
+@media(max-width:900px){.frames{grid-template-columns:minmax(0,1fr)}.frames::before,.frames::after{display:none}}
+.hard{width:100%;border-collapse:collapse;font-size:15px}
+.hard th{font:500 12px "DM Mono",monospace;color:var(--soft);text-align:left;padding:8px;border-bottom:1px solid #514b41}
+.hard td{padding:10px 8px;border-bottom:1px solid var(--hair);vertical-align:top}
+.hard td:first-child{font-family:"Instrument Serif",serif;font-size:21px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.chal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.chal{grid-template-columns:minmax(0,1fr)}}
+.chal li{border-top:2px solid var(--safe);padding-top:12px}
+.chal small{font:12px "DM Mono",monospace;color:var(--safe)}
+.chal b{display:block;font:400 26px/1.1 "Instrument Serif",serif;margin:4px 0 8px}
+code{font:13px "DM Mono",monospace;background:#24211d;padding:1px 5px;border-radius:2px}
+a{color:var(--ink)}
+.foot{margin:60px 0 0;padding:16px 0 40px;border-top:1px solid #514b41;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font:12px "DM Mono",monospace;color:var(--soft)}
 </style>
 </head>
 <body>
-<main>
-  <span class="status">In progress · pipeline works on synthetic photos, real catalog next</span>
-  <h1>Snap and Price</h1>
-  <p class="lede">Take one photo of a binder page and get back every card on it, identified and priced. A computer
-    vision pipeline finds each card, straightens it, and matches it against a catalog of official card images.</p>
+<div class="sprockets" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="top"><a href="/">← rsandan.github.io</a><span>Computer vision · in progress</span></div>
+  <h1>Snap <i>and</i> Price</h1>
+  <p class="deck">One photo of a binder page in, every card identified and priced out. Here's the scanner with its case off. Drag a card's corners and watch each step react.</p>
 
-  <h2>Demo scan</h2>
-  <div class="card demo">
-    <img src="data/demo_scan.jpg" width="793" height="1023" alt="A tilted photo of a binder page with nine synthetic cards, each outlined in green with the catalog number it was matched to">
+  <section class="lab" aria-label="Scanner lab">
     <div>
-      <div class="big" id="score">9 of 9</div>
-      <p style="margin:6px 0 14px">cards found and correctly identified out of a <span id="cat">60</span>-card catalog,
-        through camera tilt, blur, sensor noise and a glare streak across the page.</p>
-      <p class="caption"><b>Synthetic photo, not real cards.</b> Card art is copyrighted, so the demo draws its own
-        cards that share a frame and text layout the way cards in one set do, then shoots a fake binder page. Synthetic
-        photos are easier than real ones; the hard cases are listed below.</p>
+      <div class="label"><span>01 · Photo</span><b id="which">Card 5 of 9</b></div>
+      <canvas id="photo" aria-label="Binder page photo. Drag the orange corner handles to outline a card."></canvas>
+      <div class="tools">
+        <button id="next">Next card</button>
+        <button id="wobble">Bump the corners</button>
+        <button id="reset">Reset</button>
+        <label class="up">Use my own photo<input type="file" id="file" accept="image/*"></label>
+      </div>
+      <div class="status" id="status"></div>
     </div>
+    <div class="right">
+      <div class="panel"><div class="label"><span>02 · Straightened</span></div><canvas id="flat" width="180" height="252"></canvas></div>
+      <div class="panel"><div class="label"><span>03 · Fingerprint</span><span>16×16</span></div><canvas id="hash" width="16" height="16"></canvas></div>
+      <div class="panel wide"><div class="label"><span>04 · Closest in a 60-card catalog</span><span>bits that differ</span></div><div class="matches" id="matches"></div></div>
+    </div>
+  </section>
+  <p class="status">Synthetic cards and a synthetic photo: real card art is copyrighted, so the demo draws its own. The page runs the same steps as the Python code, in your browser.</p>
+
+  <h2>Five frames, one scan</h2>
+  <p class="sub">What happens between the shutter and the price tag.</p>
+  <div class="frames">
+    <div><small>FRAME 01</small><b>Find edges</b><p>Blur, Canny edges, contours. Keep four-cornered shapes with a card's 63 × 88 mm proportions.</p></div>
+    <div><small>FRAME 02</small><b>Straighten</b><p>A homography maps the tilted quad to a flat 630 × 880 card. The lab does this live as you drag.</p></div>
+    <div><small>FRAME 03</small><b>Fingerprint</b><p>A difference hash of the artwork: each bit says whether a pixel is brighter than its neighbor.</p></div>
+    <div><small>FRAME 04</small><b>Match</b><p>Compare against every catalog card. The gap between first and second place sets the confidence.</p></div>
+    <div><small>FRAME 05</small><b>Price</b><p>Look the match up in the daily price data from <a href="/pokemon-price-decay/">After the Pull</a>.</p></div>
   </div>
 
-  <h2>How it works</h2>
-  <div class="card">
-    <ol class="pipe">
-      <li><div><b>Find the cards</b><span>Canny edges and contours, keeping four-cornered shapes with a trading card's 63 × 88 mm proportions. Handles a full nine-pocket page in one photo.</span></div></li>
-      <li><div><b>Straighten each one</b><span>A perspective warp maps every card to the same 630 × 880 front-on view, so the angle of the photo stops mattering.</span></div></li>
-      <li><div><b>Describe it as a vector</b><span>A structure hash of the artwork, a color histogram and a coarse layout grid. Pretrained CLIP embeddings plug into the same slot for real-world photos.</span></div></li>
-      <li><div><b>Match against the catalog</b><span>Cosine similarity against one vector per known card, built from official card images. The gap between the best and second-best match sets the confidence.</span></div></li>
-      <li><div><b>Attach a price</b><span>Look the matched card up in the daily price data from <a href="/pokemon-price-decay/">After the Pull</a>.</span></div></li>
-    </ol>
-  </div>
+  <h2>Where real photos fight back</h2>
+  <div class="scroll"><table class="hard">
+    <thead><tr><th>Problem</th><th>Why it breaks</th><th>Fix to try</th></tr></thead>
+    <tbody>
+      <tr><td>Sleeve glare</td><td>Washes out art and fakes edges</td><td>Mask blown-out pixels; CLIP embeddings</td></tr>
+      <tr><td>Same art, new foil</td><td>Reverse holo vs normal look nearly identical</td><td>Second pass on holo texture and set number</td></tr>
+      <tr><td>Cards touching</td><td>Neighbors merge into one shape</td><td>Use the binder's 3 × 3 grid to fill gaps</td></tr>
+      <tr><td>Slabs</td><td>Card sits in a case under a label</td><td>Detect the case, crop, read the label</td></tr>
+      <tr><td>Sports cards</td><td>No free image catalog; /99 numbers matter</td><td>OCR serials; catalog from my own scans</td></tr>
+    </tbody>
+  </table></div>
 
-  <h2>What makes real photos hard</h2>
-  <div class="card scroll">
-    <table>
-      <thead><tr><th>Problem</th><th>Why it breaks things</th><th>Planned fix</th></tr></thead>
-      <tbody>
-        <tr><td>Sleeve glare</td><td>Washes out part of the art and fakes edges</td><td>CLIP embeddings; glare masking before hashing</td></tr>
-        <tr><td>Same art, different printing</td><td>Normal vs reverse holo, base vs Silver Prizm look nearly identical</td><td>Second-stage check on the holo pattern and set number</td></tr>
-        <tr><td>Cards touching in a binder</td><td>Neighboring edges merge into one shape</td><td>Use the binder's 3 × 3 grid as a prior to split them</td></tr>
-        <tr><td>Graded slabs</td><td>The card sits inside a case with a label</td><td>Detect the slab, crop to the card, read the label text</td></tr>
-        <tr><td>Sports cards</td><td>No free official image catalog; serial numbers matter (/99)</td><td>OCR for card numbers; catalog built from my own scans</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2>Roadmap</h2>
-  <ul class="road">
-    <li><span class="done">Done:</span> card detection and straightening, hash embeddings, catalog matching, synthetic end-to-end test</li>
-    <li>Build a real catalog for 30th Celebration from TCGdex images and test on my own binder photos</li>
-    <li>Swap in CLIP embeddings and compare accuracy on real photos</li>
-    <li>Report accuracy by condition: sleeved vs raw, glare vs none, angle</li>
-    <li>Run it in the browser with ONNX so the scan happens on the phone</li>
+  <h2>Your turn</h2>
+  <ul class="chal">
+    <li><small>WARM-UP</small><b>Break it on purpose</b>Use "Bump the corners" and find how far off the corners can be before the match flips. Write the number down; that's your detector's error budget.</li>
+    <li><small>BUILD</small><b>Grid fill</b>In <code>detect.py</code>, write <code>complete_grid()</code>: when the detector finds 6 of 9 cards on a binder page, place the missing 3 using the grid. Real binder photos need it.</li>
+    <li><small>STRETCH</small><b>CLIP vs hash</b>Build the real catalog with <code>build_catalog.py</code>, photograph 20 of your own cards, and compare hash and CLIP accuracy. Publish the table here.</li>
   </ul>
 
-  <div class="links">
-    <a href="https://github.com/rsandan/rsandan.github.io/tree/master/card-scanner">Code ↗</a>
-    <a href="/">Back to portfolio</a>
-  </div>
-  <footer>Ryan Sandan · Python, OpenCV, NumPy · Card images for the catalog come from TCGdex and stay local. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK; this is an independent fan project.</footer>
-</main>
+  <div class="foot"><a href="https://github.com/rsandan/rsandan.github.io/tree/master/card-scanner">Read the code ↗</a><a href="/">Back to portfolio</a><span>Python · OpenCV · NumPy · this lab in plain JavaScript</span></div>
+</div>
 <script>
 {
-  fetch("data/demo_result.json").then(r => r.json()).then(d => {
-    document.getElementById("score").textContent = `${d.identified} of ${d.cards_on_page}`;
-    document.getElementById("cat").textContent = d.catalog_size;
-  }).catch(() => {});
+const $=id=>document.getElementById(id);
+const ART=[.08,.10,.92,.52], OW=180, OH=252;
+let lab=null, img=null, src=null, quads=[], sel=4, custom=false, catalog=[], sprite=null;
+
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];
+  for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+  const x=new Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function homography(from,to){const A=[],b=[];for(let i=0;i<4;i++){const [x,y]=from[i],[u,v]=to[i];
+  A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}const h=solve(A,b);return [...h,1]}
+
+function warp(q){const out=$("flat").getContext("2d"),od=out.createImageData(OW,OH),H=homography([[0,0],[OW-1,0],[OW-1,OH-1],[0,OH-1]],q),
+  sd=src.data,SW=src.width,SH=src.height;
+  for(let y=0;y<OH;y++)for(let x=0;x<OW;x++){const w=H[6]*x+H[7]*y+1,u=(H[0]*x+H[1]*y+H[2])/w,v=(H[3]*x+H[4]*y+H[5])/w,o=(y*OW+x)*4;
+    const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0;if(x0<0||y0<0||x0>=SW-1||y0>=SH-1){od.data[o+3]=255;continue}
+    for(let c=0;c<3;c++){const i=(y0*SW+x0)*4+c;od.data[o+c]=sd[i]*(1-fx)*(1-fy)+sd[i+4]*fx*(1-fy)+sd[i+SW*4]*(1-fx)*fy+sd[i+SW*4+4]*fx*fy}od.data[o+3]=255}
+  out.putImageData(od,0,0);return $("flat")}
+const tmp=document.createElement("canvas");tmp.width=17;tmp.height=16;const tg=tmp.getContext("2d",{willReadFrequently:true});
+function dhash(source,sx,sy,sw,sh){tg.imageSmoothingQuality="high";tg.drawImage(source,sx+sw*ART[0],sy+sh*ART[1],sw*(ART[2]-ART[0]),sh*(ART[3]-ART[1]),0,0,17,16);
+  const d=tg.getImageData(0,0,17,16).data,g=[];for(let i=0;i<d.length;i+=4)g.push(.299*d[i]+.587*d[i+1]+.114*d[i+2]);
+  const bits=new Uint8Array(256);for(let r=0;r<16;r++)for(let c=0;c<16;c++)bits[r*16+c]=g[r*17+c+1]>g[r*17+c]?1:0;return bits}
+const ham=(a,b)=>{let n=0;for(let i=0;i<256;i++)n+=a[i]!==b[i];return n};
+
+const pc=$("photo"),pg=pc.getContext("2d");let scale=1;
+function fitPhoto(){const W=pc.parentElement.clientWidth;scale=W/img.width;const dpr=devicePixelRatio||1;pc.style.height=img.height*scale+"px";pc.width=W*dpr;pc.height=img.height*scale*dpr;drawPhoto()}
+function drawPhoto(){const dpr=devicePixelRatio||1;pg.setTransform(dpr*scale,0,0,dpr*scale,0,0);pg.drawImage(img,0,0);
+  quads.forEach((q,i)=>{pg.lineWidth=(i===sel?3:1.5)/scale;pg.strokeStyle=i===sel?"#ff5a1f":"rgba(236,230,218,.45)";pg.beginPath();q.forEach(([x,y],k)=>k?pg.lineTo(x,y):pg.moveTo(x,y));pg.closePath();pg.stroke()});
+  const q=quads[sel];if(!q)return;q.forEach(([x,y])=>{pg.fillStyle="#ff5a1f";pg.beginPath();pg.arc(x,y,9/scale,0,7);pg.fill();pg.strokeStyle="#0f0e0c";pg.lineWidth=2/scale;pg.stroke()})}
+
+function process(){if(!quads[sel])return;const flat=warp(quads[sel]);const bits=dhash(flat,0,0,OW,OH);
+  const h=$("hash").getContext("2d"),hd=h.createImageData(16,16);bits.forEach((b,i)=>{const v=b?236:28;hd.data.set([v,b?230:26,b?218:24,255],i*4)});h.putImageData(hd,0,0);
+  const ranked=catalog.map((c,i)=>({i,d:ham(bits,c)})).sort((a,b)=>a.d-b.d).slice(0,3);
+  const gap=ranked[1].d-ranked[0].d,conf=ranked[0].d<60&&gap>=15?"high":ranked[0].d<85&&gap>=8?"medium":"low";
+  $("matches").innerHTML=ranked.map((r,k)=>`<div class="m${k?"":" best"}"><canvas width="90" height="126" data-i="${r.i}"></canvas><div><b>Card #${String(r.i).padStart(3,"0")}</b><span>${k?"runner-up":"best match · "+conf+" confidence"}</span></div><em>${r.d} / 256</em></div>`).join("");
+  document.querySelectorAll(".m canvas").forEach(c=>{const i=+c.dataset.i;c.getContext("2d").drawImage(sprite,(i%10)*90,Math.floor(i/10)*126,90,126,0,0,90,126)});
+  if(custom){$("status").innerHTML="Your photo isn't in this demo catalog, so these are just the closest fake cards. The straightening and fingerprint are real.";return}
+  const truth=lab.cards[sel]?.match,ok=truth&&+truth.slice(5)===ranked[0].i;
+  $("status").innerHTML=ok?`<b>Match holds.</b> ${ranked[0].d} of 256 bits differ; the runner-up is ${gap} bits further away.`:`<b class="bad">Wrong card.</b> The corners are too far off for the fingerprint to line up. Drag them back.`;
+  $("which").textContent=`Card ${sel+1} of ${quads.length}`}
+
+let dragK=-1;
+function pt(e){const r=pc.getBoundingClientRect();return [(e.clientX-r.left)/scale,(e.clientY-r.top)/scale]}
+pc.addEventListener("pointerdown",e=>{const p=pt(e),q=quads[sel];dragK=q?q.findIndex(([x,y])=>Math.hypot(x-p[0],y-p[1])<22/scale):-1;
+  if(dragK<0){const hit=quads.findIndex(q=>inside(p,q));if(hit>=0){sel=hit;drawPhoto();process()}return}pc.setPointerCapture(e.pointerId)});
+pc.addEventListener("pointermove",e=>{if(dragK<0)return;const p=pt(e);quads[sel][dragK]=[Math.max(0,Math.min(img.width-1,p[0])),Math.max(0,Math.min(img.height-1,p[1]))];drawPhoto();process()});
+pc.addEventListener("pointerup",()=>dragK=-1);
+function inside([x,y],q){let c=false;for(let i=0,j=3;i<4;j=i++){const [xi,yi]=q[i],[xj,yj]=q[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+
+function setImage(im,qs){img=im;const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);src=g.getImageData(0,0,im.width,im.height);quads=qs;fitPhoto();process()}
+function demoQuads(){return lab.cards.map(c=>c.corners.map(p=>[...p]))}
+$("next").onclick=()=>{sel=(sel+1)%quads.length;drawPhoto();process()};
+$("reset").onclick=()=>{if(custom){custom=false;loadDemo();return}quads[sel]=lab.cards[sel].corners.map(p=>[...p]);drawPhoto();process()};
+$("wobble").onclick=()=>{const q=quads[sel],s=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])*.06;quads[sel]=q.map(([x,y])=>[x+(Math.random()*2-1)*s,y+(Math.random()*2-1)*s]);drawPhoto();process()};
+$("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{custom=true;const w=im.width*.4,h=w*1.397,x=(im.width-w)/2,y=Math.max(0,(im.height-h)/2);
+  sel=0;setImage(im,[[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]]);$("which").textContent="Your photo";URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)});
+new ResizeObserver(()=>img&&fitPhoto()).observe(pc.parentElement);
+
+function loadImg(u){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}
+function loadDemo(){loadImg("data/demo_photo.jpg").then(im=>{sel=Math.min(4,lab.cards.length-1);setImage(im,demoQuads())})}
+Promise.all([fetch("data/demo_lab.json").then(r=>r.json()),loadImg("data/catalog_sprite.jpg")]).then(([d,sp])=>{lab=d;sprite=sp;
+  for(let i=0;i<d.sprite.n;i++)catalog.push(dhash(sp,(i%10)*90,Math.floor(i/10)*126,90,126));loadDemo()})
+  .catch(()=>{$("status").textContent="The lab's demo files could not load."});
 }
 </script>
 </body>

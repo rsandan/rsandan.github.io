@@ -3,152 +3,214 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>After the Pull · Pokémon Card Price Decay</title>
-<meta name="description" content="How fast do new Pokémon card prices fall after release, where do they settle, and does rarity change the answer?">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<title>After the Pull · Ryan Sandan</title>
+<meta name="description" content="New Pokémon cards open at hype prices and fall fast. Fit the curve on real 30th Celebration cards, or your own, and see where they settle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#fbfaf6; --card:#fff; --ink:#151515; --muted:#66645e; --line:#e7e4da; --soft:#f3f1ea; --accent:#c8102e;
-          --r1:#c8102e; --r2:#7c3aed; --r3:#0e7490; --r4:#a16207; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#111113; --card:#1a1a1d; --ink:#f2f1ed; --muted:#a3a19a; --line:#2c2c30; --soft:#222226; --accent:#ff5a6e;
-            --r1:#ff5a6e; --r2:#b794f6; --r3:#38bdf8; --r4:#facc15; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
-  main { max-width:960px; margin:0 auto; padding:32px 18px 56px; }
-  .status { display:inline-block; font-size:.8rem; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
-  h1 { font-size:clamp(1.9rem, 5vw, 2.6rem); line-height:1.1; letter-spacing:-.02em; margin:12px 0 10px; }
-  .lede { font-size:1.1rem; color:var(--muted); max-width:720px; margin:0 0 24px; }
-  h2 { font-size:1.3rem; margin:36px 0 10px; }
-  p, li { max-width:720px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
-  .fig { position:relative; height:380px; }
-  @media (max-width:600px) { .fig { height:300px; } }
-  .caption { font-size:.88rem; color:var(--muted); margin:10px 2px 0; }
-  table { width:100%; border-collapse:collapse; font-size:.94rem; }
-  th, td { text-align:left; padding:9px 8px; border-top:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; border-top:none; }
-  td.n, th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .drop { color:var(--accent); font-weight:700; }
-  .scroll { overflow-x:auto; }
-  .strip { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin:0 0 14px; }
-  @media (max-width:600px) { .strip { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  .strip figure { margin:0; text-align:center; }
-  .strip img { width:100%; height:auto; aspect-ratio:600/825; border-radius:4.5% / 3.3%; display:block; background:var(--soft); box-shadow:0 6px 16px rgba(0,0,0,.18); }
-  .strip figcaption { font-size:.86rem; margin-top:8px; line-height:1.35; }
-  .strip figcaption b { display:block; color:var(--accent); font-size:1.05rem; }
-  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:10px 14px; display:inline-block; overflow-x:auto; max-width:100%; }
-  ul.road { padding-left:20px; } ul.road li { margin:4px 0; }
-  .done { color:#15803d; font-weight:600; }
-  a { color:var(--accent); }
-  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
-  .links a { border:1px solid var(--line); background:var(--card); padding:8px 14px; border-radius:10px; text-decoration:none; color:var(--ink); font-weight:600; }
-  footer { color:var(--muted); font-size:.84rem; margin-top:40px; }
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5c5c5c;--line:#141414;--hair:#e4e4e4;--tag:#ff4d1f;--tagInk:#fff;--sleeve:#eef0f3;--good:#0b7a43}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:3px solid var(--line);font:500 13px "JetBrains Mono",monospace}
+.top a{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding:36px 0 28px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font:700 13px "JetBrains Mono",monospace;color:var(--tag)}
+h1{font:700 clamp(48px,8vw,92px)/.9 "Chakra Petch",sans-serif;margin:10px 0 16px;letter-spacing:-.02em}
+.deck{font-size:19px;line-height:1.5;max-width:520px;margin:0 0 14px}
+.fan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:10px 0 18px}
+.pocket{position:relative;background:var(--sleeve);border:1px solid #d6d9de;border-radius:8px;padding:8px;cursor:pointer;transition:transform .15s;font:inherit;color:inherit;text-align:left;min-height:44px}
+.pocket:hover{transform:translateY(-4px)}
+.pocket.on{outline:3px solid var(--ink);outline-offset:2px}
+.pocket:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.pocket img{width:100%;height:auto;aspect-ratio:600/825;display:block;border-radius:4.5%/3.3%;background:#dfe2e6}
+.pocket .ph{aspect-ratio:600/825;border-radius:6px;border:2px dashed #b9bec6;display:grid;place-items:center;text-align:center;font:700 14px "Chakra Petch",sans-serif;color:var(--soft);padding:8px}
+.sticker{position:absolute;right:-6px;top:14px;background:var(--tag);color:var(--tagInk);font:700 13px/1.15 "JetBrains Mono",monospace;padding:5px 7px;border-radius:4px;transform:rotate(4deg);box-shadow:0 2px 0 rgba(0,0,0,.2);text-align:right;white-space:nowrap}
+.sticker s{opacity:.85;font-weight:500}
+.pname{font:700 13px Manrope,sans-serif;margin-top:6px;line-height:1.25}
+@media(max-width:520px){.sticker{font-size:11px;right:-4px}.pname{font-size:12px}}
+.hint{font:500 13px "JetBrains Mono",monospace;color:var(--soft)}
+h2{font:700 clamp(30px,4.4vw,44px)/1 "Chakra Petch",sans-serif;margin:54px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0 0 18px;max-width:700px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:22px;border:3px solid var(--line);padding:18px}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:380px}
+@media(max-width:520px){.fig{height:290px}}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.side label{display:block;margin-bottom:14px;font:500 13px "JetBrains Mono",monospace}
+.side .row{display:flex;justify-content:space-between;gap:6px}
+.side .row b{font-weight:700}
+input[type=range]{width:100%;accent-color:var(--tag);height:30px}
+.custom{display:none;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.custom.on{display:grid}
+.custom label{margin:0;font-size:11px}
+.custom input{width:100%;font:700 16px "JetBrains Mono",monospace;padding:8px;border:2px solid var(--ink);min-height:44px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:3px solid var(--line);margin-top:4px}
+.read div{padding:10px 0;border-bottom:1px solid var(--hair)}
+.read span{display:block;font:500 11px "JetBrains Mono",monospace;color:var(--soft)}
+.read b{font:700 24px "Chakra Petch",sans-serif}
+.callout{margin-top:12px;padding:12px;background:#fff3ee;border-left:5px solid var(--tag);font-size:15px}
+.mult{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.mult{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{border:1px solid var(--hair);padding:12px}
+.mini h3{font:700 15px "Chakra Petch",sans-serif;margin:0 0 2px}
+.mini p{margin:0;font:500 12px "JetBrains Mono",monospace;color:var(--soft)}
+.mini .fig{height:120px;margin-top:6px}
+.formula{font:500 clamp(14px,2.4vw,19px) "JetBrains Mono",monospace;border:3px solid var(--line);display:inline-block;padding:12px 16px;margin:8px 0 10px;max-width:100%;overflow-x:auto}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:720px){.three{grid-template-columns:minmax(0,1fr)}}
+.three b{font:700 20px "Chakra Petch",sans-serif;display:block}
+.chal{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.chal li{border:3px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.chal li span{background:var(--tag);color:#fff;font:700 13px "JetBrains Mono",monospace;padding:4px 8px;border-radius:4px;transform:rotate(-3deg)}
+code{font:500 14px "JetBrains Mono",monospace;background:#f1f1f1;padding:1px 5px}
+.src{font-size:13px;color:var(--soft)}
+.src a,.foot a{color:var(--ink)}
+.foot{border-top:3px solid var(--line);margin:56px 0 0;padding:14px 0 40px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font:500 13px "JetBrains Mono",monospace}
+@media(prefers-reduced-motion:reduce){.pocket{transition:none}}
 </style>
 </head>
 <body>
-<main>
-  <span class="status">In progress · daily price collection starting</span>
-  <h1>After the Pull</h1>
-  <p class="lede">New Pokémon cards open at hype prices and then fall, often hard. This project measures how fast
-    they fall, where they settle, and whether rarity changes the curve, so a collector can tell when a card
-    has bottomed out.</p>
+<div class="wrap">
+  <div class="top"><a href="/">← rsandan.github.io</a><span>Price modeling · in progress</span></div>
 
-  <h2>What happened to one set</h2>
-  <p>Pokémon's 30th Celebration set launched September 16, 2026. Early prices from public price trackers show how steep the first weeks can be:</p>
-  <div class="strip">
-    <figure><img src="https://assets.tcgdex.net/en/me/30th/048/high.png" alt="Pikachu 048/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>−95%</b>Pikachu 048/128</figcaption></figure>
-    <figure><img src="https://assets.tcgdex.net/en/me/30th/053/high.png" alt="Pikachu ex 053/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>−90%</b>Pikachu ex 053/128</figcaption></figure>
-    <figure><img src="https://assets.tcgdex.net/en/me/30th/043/high.png" alt="Pikachu 043/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>−89%</b>Pikachu 043/128</figcaption></figure>
-    <figure><img src="https://assets.tcgdex.net/en/me/30th/152/high.png" alt="Mew ex 152/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>about −70%</b>Mew ex 152/128</figcaption></figure>
-  </div>
-  <div class="card scroll">
-    <table>
-      <thead><tr><th>Card</th><th>Rarity</th><th class="n">Launch week</th><th class="n">Weeks later</th><th class="n">Change</th></tr></thead>
-      <tbody>
-        <tr><td>Pikachu 048/128</td><td>Pikachu Rare</td><td class="n">$15.62</td><td class="n">$0.73 (Oct 28)</td><td class="n drop">−95%</td></tr>
-        <tr><td>Pikachu ex 053/128</td><td>Double Rare</td><td class="n">$9.95</td><td class="n">$1.03 (Oct 29)</td><td class="n drop">−90%</td></tr>
-        <tr><td>Pikachu 043/128</td><td>Pikachu Rare</td><td class="n">$14.85</td><td class="n">$1.57 (Oct 1)</td><td class="n drop">−89%</td></tr>
-        <tr><td>Mew ex 152/128</td><td>Special Illustration Rare</td><td class="n">about $200</td><td class="n">$63 (Dec 1)</td><td class="n drop">about −70%</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">TCGplayer market prices as reported by
-    <a href="https://thehobbybin.com/products/pikachu-048-30th-celebration">The Hobby Bin</a>,
-    <a href="https://tcgwatchtower.com/pokemon/sets/mega-evolution/30th-celebration/cards/pikachu-ex-053">TCG Watchtower</a> and
-    <a href="https://www.tcgplayer.com/product/717605/pokemon-me-30th-celebration-mew-ex-152-128">TCGplayer</a>.
-    Card images from <a href="https://tcgdex.dev">TCGdex</a>. The Mew ex launch figure is implied from TCGplayer's reported change since release. These are spot checks from different trackers, which is exactly why this project collects its own consistent daily series.</p>
-  <p>The pattern is clear: common rares fell about 90% within a few weeks, while the chase card held a much larger share of its value. The open questions are how consistent that is across sets and how to tell, in real time, that a card has reached its floor.</p>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Pokémon 30th Celebration · released Sep 16, 2026</div>
+      <h1>After the Pull</h1>
+      <p class="deck">New cards open at hype prices and then fall. Three of these lost about 90% in six weeks. The chase card held on. Where does each one stop?</p>
+      <p class="hint">Tap a card to fit its curve, or add your own.</p>
+    </div>
+    <div class="fan" id="fan"></div>
+  </section>
+  <p class="src">Prices: TCGplayer market price as reported by <a href="https://thehobbybin.com/products/pikachu-048-30th-celebration">The Hobby Bin</a>, <a href="https://tcgwatchtower.com/pokemon/sets/mega-evolution/30th-celebration/cards/pikachu-ex-053">TCG Watchtower</a> and <a href="https://www.tcgplayer.com/product/717605/pokemon-me-30th-celebration-mew-ex-152-128">TCGplayer</a>. The Mew ex launch price is implied from TCGplayer's reported change since release. Card images from <a href="https://tcgdex.dev">TCGdex</a>.</p>
 
-  <h2>The model</h2>
-  <p>Each card gets a curve that falls from its launch price toward a floor at a steady rate:</p>
-  <p><span class="formula">price(t) = floor + (launch − floor) · e<sup>−k·t</sup></span></p>
-  <p>That gives three numbers per card that matter to a collector: how far it falls (floor ÷ launch), how fast
-    (half-life = ln 2 ÷ k), and when it is within 10% of its floor. Curves are fit in log space so a $1 rare and a
-    $300 chase card count equally, then summarized by rarity with medians.</p>
-
-  <h2>Checking the fit on simulated data</h2>
-  <div class="card">
-    <div class="fig"><canvas id="chart" aria-label="Median price by days since release for four rarities, observed and fitted"></canvas></div>
-    <p class="caption"><b>Simulated data, not real prices.</b> 87 fake cards across four rarities, 120 days of noisy
-      prices with missing days, generated from known launch prices, floors and half-lives. Dots are the daily
-      median; lines are the fitted curves. The table below shows the fit recovering the planted values.</p>
-    <div class="scroll"><table id="fitTable"><thead><tr><th>Rarity</th><th class="n">Cards</th><th class="n">Half-life</th><th class="n">Keeps of launch</th><th class="n">Near floor by</th></tr></thead><tbody></tbody></table></div>
+  <h2>Fit the Fall</h2>
+  <p class="sub">Two real prices, launch week and later, don't pin down a curve on their own. The floor is the unknown. Slide it and the half-life and timeline change to match. Drag on the chart to check any day.</p>
+  <div class="play">
+    <div><div class="fig"><canvas id="cv" aria-label="Price over days since release with the fitted decay curve"></canvas></div></div>
+    <div class="side">
+      <div class="custom" id="custom">
+        <label>Launch $<input type="number" id="cL" min="0.1" step="0.01" value="40"></label>
+        <label>Now $<input type="number" id="cP" min="0.05" step="0.01" value="12"></label>
+        <label>Day<input type="number" id="cT" min="1" step="1" value="30"></label>
+      </div>
+      <label><div class="row"><span>Where it bottoms out</span><b id="vF"></b></div><input type="range" id="F" min="0" max="1000" value="400"></label>
+      <label><div class="row"><span>Check a day</span><b id="vD"></b></div><input type="range" id="D" min="0" max="180" value="76"></label>
+      <div class="read">
+        <div><span>Half-life</span><b id="r1">–</b></div>
+        <div><span>Keeps of launch</span><b id="r2">–</b></div>
+        <div><span>Within 10% of floor</span><b id="r3">–</b></div>
+        <div><span>Price on that day</span><b id="r4">–</b></div>
+      </div>
+      <div class="callout" id="call"></div>
+    </div>
   </div>
 
-  <h2>Data</h2>
-  <p>No free source keeps long daily price history, so the project builds its own. A script saves every card's
-    price in the tracked sets once a day from the <a href="https://tcgdex.dev">TCGdex API</a>, which is free, needs no key,
-    and carries TCGplayer (USD) and Cardmarket (EUR) prices for each card. A scheduled GitHub Action can run it
-    daily, so the dataset grows without anyone touching it. Tracking a set from its release day is what makes the
-    curves possible; the next big release is the first full test.</p>
+  <h2>The Model</h2>
+  <div class="formula">price(t) = floor + (launch − floor) · e<sup>−k·t</sup></div>
+  <div class="three">
+    <div><b>How far</b>floor ÷ launch. The share of value a card keeps once the hype is gone.</div>
+    <div><b>How fast</b>half-life = ln 2 ÷ k. Days for the drop above the floor to halve.</div>
+    <div><b>When to buy</b>The day the remaining drop is under 10% of the floor.</div>
+  </div>
+  <p>With daily prices instead of two points, every card gets a least-squares fit in log space (so a $1 rare and a $200 chase card count the same), and rarities are compared by their medians. That's what the code does once collection starts.</p>
 
-  <h2>Roadmap</h2>
-  <ul class="road">
-    <li><span class="done">Done:</span> daily snapshot script, decay model, simulation check</li>
-    <li>Start daily collection on 30th Celebration and the next two English releases</li>
-    <li>First real fits: launch-to-floor ratio and half-life by rarity</li>
-    <li>"Has it bottomed?" signal: flag cards within 10% of their fitted floor with a flattening 7-day trend</li>
-    <li>Explain the floor: does the Pokémon's popularity, the artist or the pull rate predict where a card settles?</li>
+  <h2>Does the Fit Work?</h2>
+  <p class="sub">A check on simulated data: 87 fake cards with known floors and half-lives, 120 days of noisy prices with missing days. Dots are daily medians, lines are the recovered curves.</p>
+  <div class="mult" id="mult"></div>
+
+  <h2>The Data</h2>
+  <p>No free source keeps years of daily card prices, so this project builds its own. <code>src/snapshot.py</code> saves every card's price in the tracked sets once a day from the free <a href="https://tcgdex.dev">TCGdex API</a> (TCGplayer in USD, Cardmarket in EUR), and a GitHub Action can run it every morning. Starting from a set's release day is what makes the curves possible.</p>
+
+  <h2>Your Turn</h2>
+  <p class="sub">Three upgrades to write yourself, in order of difficulty.</p>
+  <ul class="chal">
+    <li><span>EASY</span><div><b>Turn on collection.</b> Run <code>python -m src.snapshot --find "30th Celebration"</code>, put the id in <code>sets.txt</code>, and enable the schedule in the workflow. Check back in a week and plot your first real curve.</div></li>
+    <li><span>MEDIUM</span><div><b>A "has it bottomed?" flag.</b> Add <code>bottomed(card_df)</code> to <code>decay.py</code>: true when the latest price is within 10% of the fitted floor and the 7-day slope is flat. Show it on this page as a badge.</div></li>
+    <li><span>HARD</span><div><b>Explain the floor.</b> Regress floor ÷ launch on card features: rarity, the Pokémon's popularity, artist, pull rate. Which one matters most? Start with a plain linear model before anything fancy.</div></li>
   </ul>
 
-  <div class="links">
-    <a href="https://github.com/rsandan/rsandan.github.io/tree/master/pokemon-price-decay">Code ↗</a>
-    <a href="/">Back to portfolio</a>
-  </div>
-  <footer>Ryan Sandan · Python (pandas, SciPy, requests), Chart.js · Price data via TCGdex from TCGplayer and Cardmarket. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK; this is an independent fan project.</footer>
-</main>
+  <div class="foot"><a href="https://github.com/rsandan/rsandan.github.io/tree/master/pokemon-price-decay">Read the code ↗</a><a href="/">Back to portfolio</a><span>Pokémon is a trademark of Nintendo, Creatures and GAME FREAK. Independent fan project.</span></div>
+</div>
 <script>
 {
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const palette = [css("--r1"), css("--r2"), css("--r3"), css("--r4")];
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  fetch("data/demo_decay.json").then(r => r.json()).then(d => {
-    const sets = [];
-    d.rarities.forEach((r, i) => {
-      const c = palette[i % palette.length];
-      sets.push({ label: r.rarity, data: r.fitted, borderColor: c, backgroundColor: c, borderWidth: 2.5, pointRadius: 0, tension: .3 });
-      sets.push({ label: "_obs", data: r.observed, borderColor: c, backgroundColor: c, showLine: false, pointRadius: 2, pointHoverRadius: 3 });
-    });
-    Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line");
-    new Chart(document.getElementById("chart"), {
-      type: "line",
-      data: { labels: d.days, datasets: sets },
-      options: {
-        maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-        plugins: {
-          legend: { labels: { filter: i => !i.text.startsWith("_"), boxWidth: 14 } },
-          tooltip: { filter: i => !i.dataset.label.startsWith("_"), callbacks: { label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(2)}` } }
-        },
-        scales: {
-          x: { title: { display: true, text: "Days since release" }, ticks: { maxTicksLimit: 9 } },
-          y: { type: "logarithmic", title: { display: true, text: "Median price (USD, log scale)" }, ticks: { callback: v => [1, 2, 5, 10, 20, 50, 100, 200].includes(v) ? `$${v}` : "" } }
-        }
-      }
-    });
-    document.querySelector("#fitTable tbody").innerHTML = d.rarities.map(r =>
-      `<tr><td>${esc(r.rarity)}</td><td class="n">${r.cards}</td><td class="n">${r.half_life} days</td><td class="n">${Math.round(r.floor_ratio * 100)}%</td><td class="n">day ${r.settle_days}</td></tr>`).join("");
-  }).catch(() => { document.querySelector(".fig").textContent = "Chart data could not load. Run python -m src.run_demo to regenerate it."; });
+const $=id=>document.getElementById(id);
+const IMG=n=>`https://assets.tcgdex.net/en/me/30th/${n}/high.png`;
+const CARDS=[
+  {id:"048",name:"Pikachu 048/128",L:15.62,P:.73,t:42,later:"Oct 28",F:.6},
+  {id:"053",name:"Pikachu ex 053/128",L:9.95,P:1.03,t:43,later:"Oct 29",F:.9},
+  {id:"043",name:"Pikachu 043/128",L:14.85,P:1.57,t:15,later:"Oct 1",F:1},
+  {id:"152",name:"Mew ex 152/128",L:206,P:62.84,t:76,later:"Dec 1",F:52,implied:true},
+  {id:"you",name:"Your card",custom:true}
+];
+const money=v=>v>=100?"$"+v.toFixed(0):"$"+v.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("fan").innerHTML=CARDS.slice(0,4).map((c,i)=>`<button class="pocket" data-i="${i}" aria-label="Fit ${esc(c.name)}">
+  <img src="${IMG(c.id)}" alt="${esc(c.name)}" width="600" height="825" onerror="this.outerHTML='<div class=ph>${esc(c.name)}</div>'">
+  <span class="sticker"><s>${money(c.L)}</s><br>${money(c.P)}</span><div class="pname">${esc(c.name)}</div></button>`).join("");
+const yours=document.createElement("button");yours.className="pocket";yours.dataset.i="4";yours.style.gridColumn="span 4";
+yours.innerHTML='<div class="ph" style="aspect-ratio:auto;padding:14px">+ Fit your own card</div>';
+$("fan").appendChild(yours);
+
+let cur=0,dayMark=76;
+function card(){const c=CARDS[cur];if(!c.custom)return c;
+  const L=Math.max(+$("cL").value||0,.1),P=Math.min(Math.max(+$("cP").value||0,.01),L*.999),t=Math.max(+$("cT").value||1,1);
+  return {...c,L,P,t,later:"day "+t}}
+function fit(c,F){const k=-Math.log((c.P-F)/(c.L-F))/c.t;return {F,k,half:Math.LN2/k,keep:F/c.L,settle:F>0?Math.log((c.L-F)/(.1*F))/k:Infinity,at:d=>F+(c.L-F)*Math.exp(-k*d)}}
+function floorVal(c){return (+$("F").value/1000)*c.P*.97}
+function select(i){cur=i;document.querySelectorAll(".pocket").forEach(p=>p.classList.toggle("on",+p.dataset.i===i));
+  const c=CARDS[i];$("custom").classList.toggle("on",!!c.custom);
+  if(!c.custom){$("F").value=Math.round(c.F/(c.P*.97)*1000);dayMark=Math.max(c.t,60)}else{$("F").value=400;dayMark=60}
+  $("D").value=dayMark;update()}
+$("fan").addEventListener("click",e=>{const b=e.target.closest(".pocket");if(b)select(+b.dataset.i)});
+
+const cv=$("cv"),ctx=cv.getContext("2d");let geo=null;
+function update(){
+  const c=card(),f=fit(c,floorVal(c));dayMark=+$("D").value;
+  $("vF").textContent=money(f.F);$("vD").textContent="day "+dayMark;
+  $("r1").textContent=f.half<1?"<1 day":f.half.toFixed(f.half<10?1:0)+" days";
+  $("r2").textContent=Math.round(f.keep*100)+"%";
+  $("r3").textContent=isFinite(f.settle)?"day "+Math.max(0,Math.round(f.settle)):"never";
+  $("r4").textContent=money(f.at(dayMark));
+  const today=76, left=(f.at(today)-f.F)/f.at(today);
+  $("call").textContent=c.custom?`At this floor, your card has ${Math.round((1-f.F/c.P)*100)}% left to fall from today's price.`
+    :`If it bottoms at ${money(f.F)}, ${c.name} ${left<.1?"is already within 10% of its floor by Dec 1. Fair price to buy.":"still had "+Math.round(left*100)+"% to fall as of Dec 1."}${c.implied?" Launch price is implied, not observed.":""}`;
+  draw(c,f);
+}
+function draw(c,f){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const maxD=180,yMax=c.L*1.08,L=W<480?44:56,R=14,T=14,B=30,x=d=>L+(W-L-R)*d/maxD,y=v=>T+(H-T-B)*(1-v/yMax);geo={x,L,R,W,maxD};
+  ctx.font="500 12px 'JetBrains Mono',monospace";ctx.fillStyle="#5c5c5c";ctx.strokeStyle="#ececec";ctx.lineWidth=1;
+  const steps=[.5,1,2,5,10,20,25,50,100];const st=steps.find(s=>yMax/s<=6)||100;
+  for(let v=0;v<=yMax;v+=st){ctx.beginPath();ctx.moveTo(L,y(v));ctx.lineTo(W-R,y(v));ctx.stroke();ctx.textAlign="right";ctx.fillText(money(v),L-6,y(v)+4)}
+  ctx.textAlign="center";for(let d=0;d<=maxD;d+=30)ctx.fillText(d,x(d),H-10);
+  ctx.fillStyle="rgba(11,122,67,.10)";const fy=y(f.F),f10=y(f.F*1.1);ctx.fillRect(L,f10,W-L-R,fy-f10);
+  ctx.setLineDash([4,4]);ctx.strokeStyle="#0b7a43";ctx.beginPath();ctx.moveTo(L,fy);ctx.lineTo(W-R,fy);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#0b7a43";ctx.textAlign="right";ctx.fillText("floor "+money(f.F),W-R-4,fy-6);
+  ctx.strokeStyle="#141414";ctx.lineWidth=3;ctx.beginPath();for(let d=0;d<=maxD;d+=1){const v=f.at(d);d?ctx.lineTo(x(d),y(v)):ctx.moveTo(x(d),y(v))}ctx.stroke();
+  ctx.strokeStyle="#ff4d1f";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x(dayMark),T);ctx.lineTo(x(dayMark),H-B);ctx.stroke();
+  ctx.fillStyle="#ff4d1f";ctx.beginPath();ctx.arc(x(dayMark),y(f.at(dayMark)),5,0,7);ctx.fill();
+  for(const [d,v,lab] of [[0,c.L,"launch "+money(c.L)],[c.t,c.P,c.later+" "+money(c.P)]]){
+    ctx.fillStyle="#fff";ctx.strokeStyle="#141414";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x(d),y(v),7,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#141414";ctx.font="700 12px 'JetBrains Mono',monospace";ctx.textAlign="left";ctx.fillText(lab,x(d)+12,y(v)-(d?10:-4))}
+  ctx.font="500 12px 'JetBrains Mono',monospace";ctx.fillStyle="#5c5c5c";ctx.textAlign="right";ctx.fillText("days since release →",W-R-4,T+12);
+}
+function scrub(e){if(!geo)return;const r=cv.getBoundingClientRect(),d=Math.round((e.clientX-r.left-geo.L)/(geo.W-geo.L-geo.R)*geo.maxD);$("D").value=Math.max(0,Math.min(180,d));update()}
+let drag=false;cv.addEventListener("pointerdown",e=>{drag=true;cv.setPointerCapture(e.pointerId);scrub(e)});cv.addEventListener("pointermove",e=>{if(drag)scrub(e)});cv.addEventListener("pointerup",()=>drag=false);
+["F","D","cL","cP","cT"].forEach(id=>$(id).addEventListener("input",update));
+new ResizeObserver(()=>update()).observe(cv);
+
+fetch("data/demo_decay.json").then(r=>r.json()).then(d=>{
+  $("mult").innerHTML=d.rarities.map((r,i)=>`<div class="mini"><h3>${esc(r.rarity)}</h3><p>half-life ${r.half_life} d · keeps ${Math.round(r.floor_ratio*100)}%</p><div class="fig"><canvas id="m${i}"></canvas></div></div>`).join("");
+  const drawMini=()=>d.rarities.forEach((r,i)=>{const c=$("m"+i),g=c.getContext("2d"),dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    const vals=[...r.observed.filter(v=>v!=null),...r.fitted],mx=Math.max(...vals)*1.05,X=k=>4+(W-8)*k/(d.days.length-1),Y=v=>4+(H-8)*(1-v/mx);
+    g.fillStyle="#9a9a9a";r.observed.forEach((v,k)=>{if(v!=null){g.beginPath();g.arc(X(k),Y(v),1.8,0,7);g.fill()}});
+    g.strokeStyle="#ff4d1f";g.lineWidth=2.5;g.beginPath();r.fitted.forEach((v,k)=>k?g.lineTo(X(k),Y(v)):g.moveTo(X(k),Y(v)));g.stroke()});
+  drawMini();new ResizeObserver(drawMini).observe($("mult"));
+}).catch(()=>{$("mult").textContent="Simulated results could not load."});
+select(0);
 }
 </script>
 </body>
