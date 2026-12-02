@@ -37,8 +37,8 @@
       text: "games 2+ standard deviations above a player's own Game Score baseline (nba_api)"
     - lead: "Abnormal returns:"
       text: "each card's move minus the whole hobby's, summed over three weeks"
-    - lead: "Tested first:"
-      text: "recovers planted effects in a simulated market with sparse sales"
+    - lead: "Live lab:"
+      text: "plant an effect in a simulated market, add noise, and watch the method catch or miss it"
   note: "In progress: choosing a licensed sold-price source for a rookie-card watchlist."
   tags: [Python, pandas, NumPy, nba_api, Event Study, Bootstrap]
   links:
@@ -58,8 +58,8 @@
       text: "30th Celebration rares fell about 90% in six weeks; the Mew ex chase card held far more"
     - lead: "Decay model:"
       text: "launch, floor and half-life per card, fit in log space with SciPy"
-    - lead: "Own dataset:"
-      text: "daily price snapshots from the TCGdex API, ready to run on GitHub Actions"
+    - lead: "Fit the Fall:"
+      text: "tap a real card or enter your own, slide the floor, and see the half-life and buy date"
   note: "In progress: daily collection starting on 30th Celebration."
   tags: [Python, pandas, SciPy, TCGdex API, GitHub Actions, Chart.js]
   links:
@@ -79,8 +79,8 @@
       text: "OpenCV contours filtered to a trading card's 63 x 88 mm shape, then perspective-corrected"
     - lead: "Matching:"
       text: "artwork hash and color embeddings with cosine search; CLIP slots in for real photos"
-    - lead: "9 of 9"
-      text: "cards identified on a synthetic, tilted, glare-streaked page"
+    - lead: "Drag-the-corners lab:"
+      text: "live perspective warp, 256-bit fingerprint and catalog match, in plain JavaScript"
   note: "In progress: real 30th Celebration catalog and tests on my own binder photos."
   tags: [Python, OpenCV, NumPy, Computer Vision, CLIP]
   links:
