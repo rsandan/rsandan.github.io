@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap and Price · Trading Card Scanner</title>
+<meta name="description" content="A computer vision pipeline that finds every card in a binder page photo, identifies each one against a catalog, and attaches a market price.">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f1f5f9; --accent:#0f766e; --ok:#15803d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b0f14; --card:#131a22; --ink:#e2e8f0; --muted:#94a3b8; --line:#243041; --soft:#1a2330; --accent:#2dd4bf; --ok:#4ade80; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:32px 18px 56px; }
+  .status { display:inline-block; font-size:.8rem; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
+  h1 { font-size:clamp(1.9rem, 5vw, 2.6rem); line-height:1.1; letter-spacing:-.02em; margin:12px 0 10px; }
+  .lede { font-size:1.1rem; color:var(--muted); max-width:720px; margin:0 0 24px; }
+  h2 { font-size:1.3rem; margin:36px 0 10px; }
+  p, li { max-width:720px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .demo { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:18px; align-items:start; }
+  @media (max-width:760px) { .demo { grid-template-columns:1fr; } }
+  .demo img { width:100%; height:auto; border-radius:10px; display:block; }
+  .big { font-size:2.6rem; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .caption { font-size:.88rem; color:var(--muted); margin:10px 2px 0; }
+  ol.pipe { list-style:none; padding:0; margin:0; display:grid; gap:10px; counter-reset:s; }
+  ol.pipe li { counter-increment:s; display:grid; grid-template-columns:34px minmax(0,1fr); gap:10px; max-width:none; }
+  ol.pipe li::before { content:counter(s); width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--bg); display:grid; place-items:center; font-weight:700; font-size:.9rem; }
+  ol.pipe b { display:block; }
+  ol.pipe span { color:var(--muted); font-size:.94rem; }
+  table { width:100%; border-collapse:collapse; font-size:.94rem; }
+  th, td { text-align:left; padding:9px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; border-top:none; }
+  .scroll { overflow-x:auto; }
+  ul.road { padding-left:20px; } ul.road li { margin:4px 0; }
+  .done { color:var(--ok); font-weight:600; }
+  a { color:var(--accent); }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .links a { border:1px solid var(--line); background:var(--card); padding:8px 14px; border-radius:10px; text-decoration:none; color:var(--ink); font-weight:600; }
+  footer { color:var(--muted); font-size:.84rem; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="status">In progress · pipeline works on synthetic photos, real catalog next</span>
+  <h1>Snap and Price</h1>
+  <p class="lede">Take one photo of a binder page and get back every card on it, identified and priced. A computer
+    vision pipeline finds each card, straightens it, and matches it against a catalog of official card images.</p>
+
+  <h2>Demo scan</h2>
+  <div class="card demo">
+    <img src="data/demo_scan.jpg" width="793" height="1023" alt="A tilted photo of a binder page with nine synthetic cards, each outlined in green with the catalog number it was matched to">
+    <div>
+      <div class="big" id="score">9 of 9</div>
+      <p style="margin:6px 0 14px">cards found and correctly identified out of a <span id="cat">60</span>-card catalog,
+        through camera tilt, blur, sensor noise and a glare streak across the page.</p>
+      <p class="caption"><b>Synthetic photo, not real cards.</b> Card art is copyrighted, so the demo draws its own
+        cards that share a frame and text layout the way cards in one set do, then shoots a fake binder page. Synthetic
+        photos are easier than real ones; the hard cases are listed below.</p>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <div class="card">
+    <ol class="pipe">
+      <li><div><b>Find the cards</b><span>Canny edges and contours, keeping four-cornered shapes with a trading card's 63 × 88 mm proportions. Handles a full nine-pocket page in one photo.</span></div></li>
+      <li><div><b>Straighten each one</b><span>A perspective warp maps every card to the same 630 × 880 front-on view, so the angle of the photo stops mattering.</span></div></li>
+      <li><div><b>Describe it as a vector</b><span>A structure hash of the artwork, a color histogram and a coarse layout grid. Pretrained CLIP embeddings plug into the same slot for real-world photos.</span></div></li>
+      <li><div><b>Match against the catalog</b><span>Cosine similarity against one vector per known card, built from official card images. The gap between the best and second-best match sets the confidence.</span></div></li>
+      <li><div><b>Attach a price</b><span>Look the matched card up in the daily price data from <a href="/pokemon-price-decay/">After the Pull</a>.</span></div></li>
+    </ol>
+  </div>
+
+  <h2>What makes real photos hard</h2>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Problem</th><th>Why it breaks things</th><th>Planned fix</th></tr></thead>
+      <tbody>
+        <tr><td>Sleeve glare</td><td>Washes out part of the art and fakes edges</td><td>CLIP embeddings; glare masking before hashing</td></tr>
+        <tr><td>Same art, different printing</td><td>Normal vs reverse holo, base vs Silver Prizm look nearly identical</td><td>Second-stage check on the holo pattern and set number</td></tr>
+        <tr><td>Cards touching in a binder</td><td>Neighboring edges merge into one shape</td><td>Use the binder's 3 × 3 grid as a prior to split them</td></tr>
+        <tr><td>Graded slabs</td><td>The card sits inside a case with a label</td><td>Detect the slab, crop to the card, read the label text</td></tr>
+        <tr><td>Sports cards</td><td>No free official image catalog; serial numbers matter (/99)</td><td>OCR for card numbers; catalog built from my own scans</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Roadmap</h2>
+  <ul class="road">
+    <li><span class="done">Done:</span> card detection and straightening, hash embeddings, catalog matching, synthetic end-to-end test</li>
+    <li>Build a real catalog for 30th Celebration from TCGdex images and test on my own binder photos</li>
+    <li>Swap in CLIP embeddings and compare accuracy on real photos</li>
+    <li>Report accuracy by condition: sleeved vs raw, glare vs none, angle</li>
+    <li>Run it in the browser with ONNX so the scan happens on the phone</li>
+  </ul>
+
+  <div class="links">
+    <a href="https://github.com/rsandan/rsandan.github.io/tree/master/card-scanner">Code ↗</a>
+    <a href="/">Back to portfolio</a>
+  </div>
+  <footer>Ryan Sandan · Python, OpenCV, NumPy · Card images for the catalog come from TCGdex and stay local. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK; this is an independent fan project.</footer>
+</main>
+<script>
+{
+  fetch("data/demo_result.json").then(r => r.json()).then(d => {
+    document.getElementById("score").textContent = `${d.identified} of ${d.cards_on_page}`;
+    document.getElementById("cat").textContent = d.catalog_size;
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

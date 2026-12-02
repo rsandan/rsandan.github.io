@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After the Pull · Pokémon Card Price Decay</title>
+<meta name="description" content="How fast do new Pokémon card prices fall after release, where do they settle, and does rarity change the answer?">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#fbfaf6; --card:#fff; --ink:#151515; --muted:#66645e; --line:#e7e4da; --soft:#f3f1ea; --accent:#c8102e;
+          --r1:#c8102e; --r2:#7c3aed; --r3:#0e7490; --r4:#a16207; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111113; --card:#1a1a1d; --ink:#f2f1ed; --muted:#a3a19a; --line:#2c2c30; --soft:#222226; --accent:#ff5a6e;
+            --r1:#ff5a6e; --r2:#b794f6; --r3:#38bdf8; --r4:#facc15; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:32px 18px 56px; }
+  .status { display:inline-block; font-size:.8rem; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
+  h1 { font-size:clamp(1.9rem, 5vw, 2.6rem); line-height:1.1; letter-spacing:-.02em; margin:12px 0 10px; }
+  .lede { font-size:1.1rem; color:var(--muted); max-width:720px; margin:0 0 24px; }
+  h2 { font-size:1.3rem; margin:36px 0 10px; }
+  p, li { max-width:720px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .fig { position:relative; height:380px; }
+  @media (max-width:600px) { .fig { height:300px; } }
+  .caption { font-size:.88rem; color:var(--muted); margin:10px 2px 0; }
+  table { width:100%; border-collapse:collapse; font-size:.94rem; }
+  th, td { text-align:left; padding:9px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; border-top:none; }
+  td.n, th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .drop { color:var(--accent); font-weight:700; }
+  .scroll { overflow-x:auto; }
+  .strip { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin:0 0 14px; }
+  @media (max-width:600px) { .strip { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .strip figure { margin:0; text-align:center; }
+  .strip img { width:100%; height:auto; aspect-ratio:600/825; border-radius:4.5% / 3.3%; display:block; background:var(--soft); box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  .strip figcaption { font-size:.86rem; margin-top:8px; line-height:1.35; }
+  .strip figcaption b { display:block; color:var(--accent); font-size:1.05rem; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:10px 14px; display:inline-block; overflow-x:auto; max-width:100%; }
+  ul.road { padding-left:20px; } ul.road li { margin:4px 0; }
+  .done { color:#15803d; font-weight:600; }
+  a { color:var(--accent); }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .links a { border:1px solid var(--line); background:var(--card); padding:8px 14px; border-radius:10px; text-decoration:none; color:var(--ink); font-weight:600; }
+  footer { color:var(--muted); font-size:.84rem; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="status">In progress · daily price collection starting</span>
+  <h1>After the Pull</h1>
+  <p class="lede">New Pokémon cards open at hype prices and then fall, often hard. This project measures how fast
+    they fall, where they settle, and whether rarity changes the curve, so a collector can tell when a card
+    has bottomed out.</p>
+
+  <h2>What happened to one set</h2>
+  <p>Pokémon's 30th Celebration set launched September 16, 2026. Early prices from public price trackers show how steep the first weeks can be:</p>
+  <div class="strip">
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/048/high.png" alt="Pikachu 048/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>−95%</b>Pikachu 048/128</figcaption></figure>
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/053/high.png" alt="Pikachu ex 053/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>−90%</b>Pikachu ex 053/128</figcaption></figure>
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/043/high.png" alt="Pikachu 043/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>−89%</b>Pikachu 043/128</figcaption></figure>
+    <figure><img src="https://assets.tcgdex.net/en/me/30th/152/high.png" alt="Mew ex 152/128 card from Pokémon 30th Celebration" width="600" height="825" onerror="this.closest('figure').remove()"><figcaption><b>about −70%</b>Mew ex 152/128</figcaption></figure>
+  </div>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Card</th><th>Rarity</th><th class="n">Launch week</th><th class="n">Weeks later</th><th class="n">Change</th></tr></thead>
+      <tbody>
+        <tr><td>Pikachu 048/128</td><td>Pikachu Rare</td><td class="n">$15.62</td><td class="n">$0.73 (Oct 28)</td><td class="n drop">−95%</td></tr>
+        <tr><td>Pikachu ex 053/128</td><td>Double Rare</td><td class="n">$9.95</td><td class="n">$1.03 (Oct 29)</td><td class="n drop">−90%</td></tr>
+        <tr><td>Pikachu 043/128</td><td>Pikachu Rare</td><td class="n">$14.85</td><td class="n">$1.57 (Oct 1)</td><td class="n drop">−89%</td></tr>
+        <tr><td>Mew ex 152/128</td><td>Special Illustration Rare</td><td class="n">about $200</td><td class="n">$63 (Dec 1)</td><td class="n drop">about −70%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">TCGplayer market prices as reported by
+    <a href="https://thehobbybin.com/products/pikachu-048-30th-celebration">The Hobby Bin</a>,
+    <a href="https://tcgwatchtower.com/pokemon/sets/mega-evolution/30th-celebration/cards/pikachu-ex-053">TCG Watchtower</a> and
+    <a href="https://www.tcgplayer.com/product/717605/pokemon-me-30th-celebration-mew-ex-152-128">TCGplayer</a>.
+    Card images from <a href="https://tcgdex.dev">TCGdex</a>. The Mew ex launch figure is implied from TCGplayer's reported change since release. These are spot checks from different trackers, which is exactly why this project collects its own consistent daily series.</p>
+  <p>The pattern is clear: common rares fell about 90% within a few weeks, while the chase card held a much larger share of its value. The open questions are how consistent that is across sets and how to tell, in real time, that a card has reached its floor.</p>
+
+  <h2>The model</h2>
+  <p>Each card gets a curve that falls from its launch price toward a floor at a steady rate:</p>
+  <p><span class="formula">price(t) = floor + (launch − floor) · e<sup>−k·t</sup></span></p>
+  <p>That gives three numbers per card that matter to a collector: how far it falls (floor ÷ launch), how fast
+    (half-life = ln 2 ÷ k), and when it is within 10% of its floor. Curves are fit in log space so a $1 rare and a
+    $300 chase card count equally, then summarized by rarity with medians.</p>
+
+  <h2>Checking the fit on simulated data</h2>
+  <div class="card">
+    <div class="fig"><canvas id="chart" aria-label="Median price by days since release for four rarities, observed and fitted"></canvas></div>
+    <p class="caption"><b>Simulated data, not real prices.</b> 87 fake cards across four rarities, 120 days of noisy
+      prices with missing days, generated from known launch prices, floors and half-lives. Dots are the daily
+      median; lines are the fitted curves. The table below shows the fit recovering the planted values.</p>
+    <div class="scroll"><table id="fitTable"><thead><tr><th>Rarity</th><th class="n">Cards</th><th class="n">Half-life</th><th class="n">Keeps of launch</th><th class="n">Near floor by</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <h2>Data</h2>
+  <p>No free source keeps long daily price history, so the project builds its own. A script saves every card's
+    price in the tracked sets once a day from the <a href="https://tcgdex.dev">TCGdex API</a>, which is free, needs no key,
+    and carries TCGplayer (USD) and Cardmarket (EUR) prices for each card. A scheduled GitHub Action can run it
+    daily, so the dataset grows without anyone touching it. Tracking a set from its release day is what makes the
+    curves possible; the next big release is the first full test.</p>
+
+  <h2>Roadmap</h2>
+  <ul class="road">
+    <li><span class="done">Done:</span> daily snapshot script, decay model, simulation check</li>
+    <li>Start daily collection on 30th Celebration and the next two English releases</li>
+    <li>First real fits: launch-to-floor ratio and half-life by rarity</li>
+    <li>"Has it bottomed?" signal: flag cards within 10% of their fitted floor with a flattening 7-day trend</li>
+    <li>Explain the floor: does the Pokémon's popularity, the artist or the pull rate predict where a card settles?</li>
+  </ul>
+
+  <div class="links">
+    <a href="https://github.com/rsandan/rsandan.github.io/tree/master/pokemon-price-decay">Code ↗</a>
+    <a href="/">Back to portfolio</a>
+  </div>
+  <footer>Ryan Sandan · Python (pandas, SciPy, requests), Chart.js · Price data via TCGdex from TCGplayer and Cardmarket. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK; this is an independent fan project.</footer>
+</main>
+<script>
+{
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const palette = [css("--r1"), css("--r2"), css("--r3"), css("--r4")];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  fetch("data/demo_decay.json").then(r => r.json()).then(d => {
+    const sets = [];
+    d.rarities.forEach((r, i) => {
+      const c = palette[i % palette.length];
+      sets.push({ label: r.rarity, data: r.fitted, borderColor: c, backgroundColor: c, borderWidth: 2.5, pointRadius: 0, tension: .3 });
+      sets.push({ label: "_obs", data: r.observed, borderColor: c, backgroundColor: c, showLine: false, pointRadius: 2, pointHoverRadius: 3 });
+    });
+    Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line");
+    new Chart(document.getElementById("chart"), {
+      type: "line",
+      data: { labels: d.days, datasets: sets },
+      options: {
+        maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { labels: { filter: i => !i.text.startsWith("_"), boxWidth: 14 } },
+          tooltip: { filter: i => !i.dataset.label.startsWith("_"), callbacks: { label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(2)}` } }
+        },
+        scales: {
+          x: { title: { display: true, text: "Days since release" }, ticks: { maxTicksLimit: 9 } },
+          y: { type: "logarithmic", title: { display: true, text: "Median price (USD, log scale)" }, ticks: { callback: v => [1, 2, 5, 10, 20, 50, 100, 200].includes(v) ? `$${v}` : "" } }
+        }
+      }
+    });
+    document.querySelector("#fitTable tbody").innerHTML = d.rarities.map(r =>
+      `<tr><td>${esc(r.rarity)}</td><td class="n">${r.cards}</td><td class="n">${r.half_life} days</td><td class="n">${Math.round(r.floor_ratio * 100)}%</td><td class="n">day ${r.settle_days}</td></tr>`).join("");
+  }).catch(() => { document.querySelector(".fig").textContent = "Chart data could not load. Run python -m src.run_demo to regenerate it."; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+data/images/
+data/catalog_*.npz
+*_scanned.jpg
