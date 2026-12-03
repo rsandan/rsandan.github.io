@@ -1,0 +1,38 @@
+# Pulls my latest Spotify listening into spotify/data/ and commits it.
+# Needs repo secrets SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN
+# (see spotify/README.md). Manual runs only until you uncomment the schedule.
+name: Spotify listening
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "23 */3 * * *"   # every 3 hours; recently-played only keeps 50 plays
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spotify-listening
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python spotify/fetch.py
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+      - name: Commit new listening data
+        run: |
+          git config user.name "spotify-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add spotify/data
+          git diff --cached --quiet || git commit -m "Spotify listening $(date -u +'%F %H:%M')"
+          git push
