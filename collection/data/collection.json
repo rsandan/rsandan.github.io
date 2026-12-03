@@ -1,0 +1,29 @@
+{
+  "owner": "Ryan Sandan",
+  "checked": "2026-12-02",
+  "note": "Pages and pockets match the physical binder, left to right, top to bottom. tcgdex is the TCGdex card id used for the image and live price; leave it null for cards TCGdex has no image for. price is the fallback in USD when no live price comes back.",
+  "pages": [
+    [
+      {"tcgdex": "30th-053", "name": "Pikachu ex", "number": "053/128", "set": "30th Celebration", "rarity": "Double Rare", "type": "lightning", "price": 0.71},
+      {"tcgdex": "30th-043", "name": "Pikachu", "number": "043/128", "set": "30th Celebration", "rarity": "Pikachu Rare", "type": "lightning", "price": 0.58},
+      {"tcgdex": null, "name": "Basic Fire Energy", "number": "010", "set": "Mega Evolution Energy", "rarity": "Basic Energy", "type": "fire", "price": 0.10},
+      {"tcgdex": "30th-080", "name": "Lunala", "number": "080/128", "set": "30th Celebration", "rarity": "Rare", "type": "psychic", "price": 0.22},
+      {"tcgdex": "30th-048", "name": "Pikachu", "number": "048/128", "set": "30th Celebration", "rarity": "Pikachu Rare", "type": "lightning", "price": 0.62},
+      {"tcgdex": "30th-117", "name": "Eevee", "number": "117/128", "set": "30th Celebration", "rarity": "Common", "type": "colorless", "price": 0.23},
+      {"tcgdex": null, "name": "Basic Metal Energy", "number": "016", "set": "Mega Evolution Energy", "rarity": "Basic Energy", "type": "metal", "price": 0.10},
+      {"tcgdex": "30th-010", "name": "Ninetales", "number": "010/128", "set": "30th Celebration", "rarity": "Common", "type": "fire", "price": 0.23},
+      {"tcgdex": "30th-091", "name": "Umbreon", "number": "091/128", "set": "30th Celebration", "rarity": "Common", "type": "darkness", "price": 0.26}
+    ],
+    [
+      {"tcgdex": "30th-030", "name": "Pikachu", "number": "030/128", "set": "30th Celebration", "rarity": "Pikachu Rare", "type": "lightning", "price": 0.39},
+      {"tcgdex": "30th-152", "name": "Mew ex", "number": "152/128", "set": "30th Celebration", "rarity": "Special Illustration Rare", "type": "psychic", "price": 60.00},
+      {"tcgdex": null, "name": "Basic Water Energy", "number": "011", "set": "Mega Evolution Energy", "rarity": "Basic Energy", "type": "water", "price": 0.10},
+      {"tcgdex": "30th-108", "name": "Gholdengo", "number": "108/128", "set": "30th Celebration", "rarity": "Common", "type": "metal", "price": 0.15},
+      {"tcgdex": "30th-057", "name": "Zeraora", "number": "057/128", "set": "30th Celebration", "rarity": "Common", "type": "lightning", "price": 0.18},
+      {"tcgdex": "30th-098", "name": "Zweilous", "number": "098/128", "set": "30th Celebration", "rarity": "Common", "type": "darkness", "price": 0.21},
+      {"tcgdex": "30th-018", "name": "Articuno", "number": "018/128", "set": "30th Celebration", "rarity": "Common", "type": "water", "price": 0.19},
+      {"tcgdex": "30th-079", "name": "Cosmoem", "number": "079/128", "set": "30th Celebration", "rarity": "Common", "type": "psychic", "price": 0.21},
+      {"tcgdex": "30th-059", "name": "Toxtricity", "number": "059/128", "set": "30th Celebration", "rarity": "Common", "type": "lightning", "price": 0.21}
+    ]
+  ]
+}

@@ -1,4 +1,2 @@
-# One TCGdex set id per line. Find ids with:
-#   python -m src.snapshot --find "30th Celebration"
-# Then replace this comment block with the ids, for example:
-# me01
+# One TCGdex set id per line.
+30th   # 30th Celebration, released 2026-09-16

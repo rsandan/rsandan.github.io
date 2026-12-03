@@ -7,7 +7,7 @@ to data/snapshots/<set_id>.csv.
 
 Source: the TCGdex API (https://tcgdex.dev), free and keyless. Each card
 response carries a "pricing" object with TCGplayer prices in USD, keyed by
-variant ("normal", "reverse", "holo"), and Cardmarket prices in EUR with
+TCGplayer variant ("normal", "holofoil", "reverseHolofoil"), and Cardmarket prices in EUR with
 1/7/30-day averages. Prices are TCGdex's copy of the marketplaces' numbers,
 so credit both TCGdex and TCGplayer when publishing charts.
 
@@ -68,8 +68,9 @@ def card_rows(card: dict, set_id: str, today: str) -> list[dict]:
         "local_id": card.get("localId"), "name": card.get("name"), "rarity": card.get("rarity"),
     }
     rows = []
-    for variant in ("normal", "reverse", "holo"):
-        p = tcg.get(variant)
+    # TCGdex keys variants by TCGplayer's names ("normal", "holofoil",
+    # "reverseHolofoil", ...); read whatever is there instead of guessing.
+    for variant, p in tcg.items():
         if not isinstance(p, dict) or p.get("marketPrice") is None:
             continue
         holo = variant != "normal"

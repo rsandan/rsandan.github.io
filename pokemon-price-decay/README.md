@@ -30,7 +30,7 @@ Fits are done in log space with `scipy.optimize.curve_fit`, so cheap and expensi
 
 No free source keeps long daily history, so `src/snapshot.py` builds it: once a day it saves every card's price for each set in `sets.txt` to `data/snapshots/<set_id>.csv`.
 
-- **Source:** [TCGdex API](https://tcgdex.dev), free and keyless. Card responses include TCGplayer prices (USD) by variant (`normal`, `reverse`, `holo`: `marketPrice`, `lowPrice`, `midPrice`) and Cardmarket prices (EUR: `trend`, `avg7`, holo versions suffixed `-holo`).
+- **Source:** [TCGdex API](https://tcgdex.dev), free and keyless. Card responses include TCGplayer prices (USD) by TCGplayer variant (`normal`, `holofoil`, `reverseHolofoil`: `marketPrice`, `lowPrice`, `midPrice`) and Cardmarket prices (EUR: `trend`, `avg7`, holo versions suffixed `-holo`).
 - **Credit:** prices originate at TCGplayer and Cardmarket; credit both and TCGdex on published charts.
 - **Alternatives:** pokemontcg.io (free key, TCGplayer and Cardmarket snapshots; the team is steering users toward its paid successor, Scrydex) and tcgcsv.com (a community nightly mirror of TCGplayer prices).
 
