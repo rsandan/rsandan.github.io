@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ryan's Binder · Pokémon Collection</title>
+<meta name="description" content="My Pokémon card collection as a digital binder, with live market prices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter+Tight:wght@400;600&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121318;--binder:#1b1d24;--page:#262932;--pocket:#30343e;--ink:#f1efe9;--soft:#a3a6b0;--gold:#f4c542;--line:#3a3e49}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px)}
+.top{display:flex;justify-content:space-between;gap:10px;padding:16px 0;font:12px "Martian Mono",monospace;color:var(--soft)}
+.top a{color:var(--ink)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding:18px 0 22px}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr)}}
+h1{font:800 clamp(38px,7vw,72px)/.95 Unbounded,sans-serif;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--gold)}
+.lede{color:var(--soft);margin:10px 0 0;max-width:520px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats div span{display:block;font:11px "Martian Mono",monospace;color:var(--soft)}
+.stats div b{font:800 clamp(26px,4vw,36px) Unbounded,sans-serif;white-space:nowrap}
+.stats div b.gold{color:var(--gold)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{background:transparent;color:var(--soft);border:0;border-radius:999px;padding:8px 16px;min-height:40px;font:600 14px "Inter Tight",sans-serif;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:8px;align-items:center;font:12px "Martian Mono",monospace;color:var(--soft)}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--binder);color:var(--ink);font-size:18px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.binder{background:var(--binder);border-radius:18px;padding:14px;border:1px solid #2a2d36;box-shadow:inset 0 0 0 6px #17191f}
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;background:var(--page);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(min-width:900px){.page{flex-basis:calc(50% - 7px)}}
+@media(max-width:520px){.page{padding:8px;gap:7px}.binder{padding:8px}}
+.pocket{position:relative;background:var(--pocket);border-radius:8px;padding:6px;border:0;cursor:pointer;perspective:800px;color:inherit;font:inherit;text-align:left}
+.pocket::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.10),transparent 38%,transparent 70%,rgba(255,255,255,.05));pointer-events:none}
+.face{position:relative;aspect-ratio:600/825;border-radius:4.5%/3.3%;overflow:hidden;transition:transform .2s ease;transform-style:preserve-3d;background:#3a3e49}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.shine{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 45%);opacity:0;transition:opacity .2s;mix-blend-mode:overlay;pointer-events:none}
+.pocket:hover .shine{opacity:1}
+.tag{position:absolute;left:10px;bottom:10px;background:rgba(10,11,14,.82);color:var(--ink);font:600 12px "Martian Mono",monospace;padding:3px 7px;border-radius:5px;z-index:2;white-space:nowrap}
+.tag.gold{background:var(--gold);color:#1b1500}
+@media(max-width:520px){.tag{font-size:10px;left:7px;bottom:7px;padding:2px 5px}}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10% 9% 24%;border:6px solid var(--t,#999);border-radius:inherit;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--t,#999) 55%,#fff) 0 22%,color-mix(in srgb,var(--t,#999) 30%,#20222a) 23% 100%)}
+.ph b{font:800 clamp(10px,1.6vw,15px)/1.15 Unbounded,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ph i{font:400 clamp(9px,1.2vw,12px) "Martian Mono",monospace;font-style:normal;color:#fff;opacity:.85}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+.list{display:none;background:var(--binder);border-radius:18px;padding:8px 16px;border:1px solid #2a2d36}
+.list.on{display:block}
+.row{display:grid;grid-template-columns:42px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;color:inherit;font:inherit;text-align:left}
+.row:last-child{border-bottom:0}
+.row .mini{width:42px;aspect-ratio:600/825;border-radius:3px;overflow:hidden;position:relative;background:#3a3e49}
+.row .mini img{width:100%;height:100%;object-fit:cover}
+.row b{display:block;font-weight:600}
+.row small{color:var(--soft);font:11px "Martian Mono",monospace}
+.row .amt{text-align:right;font:600 14px "Martian Mono",monospace;white-space:nowrap}
+.row .meter{height:4px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden}
+.row .meter i{display:block;height:100%;background:var(--gold)}
+.modal{position:fixed;inset:0;background:rgba(6,7,9,.78);display:none;place-items:center;z-index:9;padding:16px}
+.modal.on{display:grid}
+.sheet{background:var(--binder);border:1px solid var(--line);border-radius:18px;width:min(760px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;padding:20px;position:relative}
+@media(max-width:640px){.sheet{grid-template-columns:minmax(0,1fr)}.sheet .face{max-width:260px;margin:0 auto}}
+.sheet h2{font:800 28px/1.05 Unbounded,sans-serif;margin:0 0 4px}
+.sheet .meta{font:12px/1.7 "Martian Mono",monospace;color:var(--soft)}
+.price{font:800 44px Unbounded,sans-serif;color:var(--gold);margin:16px 0 2px}
+.range{font:12px "Martian Mono",monospace;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.links a{border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font:600 14px "Inter Tight",sans-serif;min-height:44px;display:inline-flex;align-items:center}
+.links a:hover{border-color:var(--gold)}
+.close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--page);color:var(--ink);font-size:20px;cursor:pointer}
+.foot{margin:34px 0 0;padding:16px 0 40px;border-top:1px solid var(--line);font:11px/1.7 "Martian Mono",monospace;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.foot a{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.face,.shine{transition:none}.pages{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/">← rsandan.github.io</a><span id="updated">Loading prices…</span></div>
+  <header>
+    <div>
+      <h1>Ryan's <span>Binder</span></h1>
+      <p class="lede">My Pokémon cards, pocket for pocket. Tap any card for details and today's price.</p>
+    </div>
+    <div class="stats">
+      <div><span>Cards</span><b id="sCount">–</b></div>
+      <div><span>Market value</span><b class="gold" id="sValue">–</b></div>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="tablist"><button class="on" id="vBinder" role="tab" aria-selected="true">Binder</button><button id="vList" role="tab" aria-selected="false">By value</button></div>
+    <div class="nav" id="nav"><button id="prev" aria-label="Previous page">‹</button><span id="pageLbl">Page 1 of 2</span><button id="next" aria-label="Next page">›</button></div>
+  </div>
+  <div class="binder" id="binder"><div class="pages" id="pages"></div><div class="dots" id="dots"></div></div>
+  <div class="list" id="list"></div>
+
+  <div class="foot">
+    <span>Prices: TCGplayer market price via the <a href="https://tcgdex.dev">TCGdex API</a>, fetched live when the page loads. Mew ex and energy cards use the last checked price. Card images from TCGdex.</span>
+    <span>Pokémon is a trademark of Nintendo, Creatures and GAME FREAK. <a href="/pokemon-price-decay/">How fast do these prices fall? →</a></span>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
+  <div class="sheet">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div id="mFace"></div>
+    <div>
+      <h2 id="mName"></h2>
+      <div class="meta" id="mMeta"></div>
+      <div class="price" id="mPrice"></div>
+      <div class="range" id="mRange"></div>
+      <div class="links" id="mLinks"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>v==null?"–":v>=100?"$"+v.toFixed(0):"$"+v.toFixed(2);
+const TYPE={lightning:"#e8b417",fire:"#e0532e",water:"#3a86d8",psychic:"#9b55c9",darkness:"#3f3a4f",metal:"#8a96a3",colorless:"#b9b2a3",grass:"#4caf50",fighting:"#b5642f",dragon:"#a08a2e"};
+const IMG=id=>{const [set,n]=id.split("-");return `https://assets.tcgdex.net/en/me/${set}/${n}/high.png`};
+let cards=[],page=0;
+
+function face(c,big){
+  const ph=`<div class="ph" style="--t:${TYPE[c.type]||"#999"}"><b>${esc(c.name)}</b><i>${esc(c.set)} · ${esc(c.number)}</i></div>`;
+  return `<div class="face">${c.tcgdex?`<img src="${IMG(c.tcgdex)}" alt="${esc(c.name)} ${esc(c.number)}" width="600" height="825" ${big?"":'loading="lazy"'} onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.ph))" data-ph="${esc(ph)}">`:ph}<div class="shine"></div></div>`;
+}
+function tagHtml(c){return `<span class="tag${c.value>=10?" gold":""}">${money(c.value)}</span>`}
+function render(){
+  const pages=[];cards.forEach(c=>{(pages[c.page]??=[]).push(c)});
+  $("pages").innerHTML=pages.map(p=>`<div class="page">${p.map(c=>`<button class="pocket" data-i="${c.i}" aria-label="${esc(c.name)}, ${money(c.value)}">${face(c)}${tagHtml(c)}</button>`).join("")}</div>`).join("");
+  $("dots").innerHTML=pages.map((_,i)=>`<i class="${i===page?"on":""}"></i>`).join("");
+  const max=Math.max(...cards.map(c=>c.value||0));
+  $("list").innerHTML=[...cards].sort((a,b)=>(b.value||0)-(a.value||0)).map(c=>`<button class="row" data-i="${c.i}"><div class="mini">${c.tcgdex?`<img src="${IMG(c.tcgdex)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div><b>${esc(c.name)}</b><small>${esc(c.number)} · ${esc(c.rarity)}</small><div class="meter"><i style="width:${max?((c.value||0)/max*100).toFixed(1):0}%"></i></div></div><div class="amt">${money(c.value)}</div></button>`).join("");
+  const total=cards.reduce((s,c)=>s+(c.value||0),0);
+  $("sCount").textContent=cards.length;$("sValue").textContent=money(total);
+  updateNav();
+}
+new ResizeObserver(()=>updateNav()).observe(document.body);
+function updateNav(){const el=$("pages"),n=el.children.length,fits=el.scrollWidth<=el.clientWidth+2;$("nav").style.display=fits?"none":"";$("dots").style.display=fits?"none":"";$("pageLbl").textContent=`Page ${page+1} of ${n}`;$("prev").disabled=page===0;$("next").disabled=page>=n-1;[...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===page))}
+function go(p){const el=$("pages"),n=el.children.length;page=Math.max(0,Math.min(n-1,p));el.scrollTo({left:el.clientWidth*page+14*page,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});updateNav()}
+$("prev").onclick=()=>go(page-1);$("next").onclick=()=>go(page+1);
+$("pages").addEventListener("scroll",()=>{const el=$("pages"),p=Math.round(el.scrollLeft/(el.clientWidth+14));if(p!==page){page=p;updateNav()}},{passive:true});
+document.addEventListener("keydown",e=>{if($("modal").classList.contains("on")){if(e.key==="Escape")closeM();return}if(e.key==="ArrowRight")go(page+1);if(e.key==="ArrowLeft")go(page-1)});
+function view(v){$("vBinder").classList.toggle("on",v==="b");$("vList").classList.toggle("on",v==="l");$("vBinder").setAttribute("aria-selected",v==="b");$("vList").setAttribute("aria-selected",v==="l");$("binder").style.display=v==="b"?"":"none";$("list").classList.toggle("on",v==="l");$("nav").style.visibility=v==="b"?"":"hidden";updateNav()}
+$("vBinder").onclick=()=>view("b");$("vList").onclick=()=>view("l");
+
+// tilt and shine
+$("pages").addEventListener("pointermove",e=>{const p=e.target.closest(".pocket");if(!p||e.pointerType!=="mouse"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const f=p.querySelector(".face"),r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  f.style.transform=`rotateY(${(x-.5)*14}deg) rotateX(${(.5-y)*14}deg)`;f.style.setProperty("--mx",x*100+"%");f.style.setProperty("--my",y*100+"%")});
+$("pages").addEventListener("pointerout",e=>{const p=e.target.closest(".pocket");if(p&&!p.contains(e.relatedTarget))p.querySelector(".face").style.transform=""});
+
+// detail sheet
+let lastFocus=null;
+function openM(i){const c=cards[i];lastFocus=document.activeElement;$("mFace").innerHTML=face(c,true);$("mName").textContent=c.name;
+  $("mMeta").innerHTML=`${esc(c.set)} · ${esc(c.number)}<br>${esc(c.rarity)}${c.illustrator?"<br>Illus. "+esc(c.illustrator):""}`;
+  $("mPrice").textContent=money(c.value);
+  $("mRange").textContent=c.live?`TCGplayer market price${c.low!=null?` · listings from ${money(c.low)}`:""}`:"Last checked price, Dec 2026";
+  const q=encodeURIComponent(`${c.name} ${c.number} ${c.set}`);
+  $("mLinks").innerHTML=(c.productId?`<a href="https://www.tcgplayer.com/product/${encodeURIComponent(c.productId)}" target="_blank" rel="noopener">TCGplayer ↗</a>`:"")+`<a href="https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw=${q}" target="_blank" rel="noopener">eBay sold ↗</a>`;
+  $("modal").classList.add("on");$("close").focus()}
+function closeM(){$("modal").classList.remove("on");lastFocus?.focus()}
+document.addEventListener("click",e=>{const b=e.target.closest(".pocket,.row");if(b&&b.dataset.i!=null){openM(+b.dataset.i)}});
+$("close").onclick=closeM;$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeM()});
+
+// load the collection, then upgrade prices from TCGdex
+fetch("data/collection.json").then(r=>r.json()).then(async d=>{
+  cards=d.pages.flatMap((p,pi)=>p.map(c=>({...c,page:pi,value:c.price})));cards.forEach((c,i)=>c.i=i);render();
+  let live=0,stamp=null;
+  await Promise.all(cards.map(async c=>{if(!c.tcgdex)return;try{const r=await fetch("https://api.tcgdex.net/v2/en/cards/"+encodeURIComponent(c.tcgdex));if(!r.ok)return;const j=await r.json();
+    c.illustrator=j.illustrator||c.illustrator;const t=j.pricing&&j.pricing.tcgplayer;if(!t)return;
+    const v=Object.values(t).find(x=>x&&typeof x==="object"&&x.marketPrice!=null);if(!v)return;
+    c.value=v.marketPrice;c.low=v.lowPrice;c.productId=v.productId;c.live=true;live++;stamp=t.updated||stamp}catch(e){}}));
+  render();
+  $("updated").textContent=live?`${live} live prices · updated ${stamp?new Date(stamp).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"today"}`:`Prices as of ${d.checked}`;
+}).catch(()=>{$("pages").innerHTML='<p style="padding:20px">The collection could not load.</p>'});
+}
+</script>
+</body>
+</html>

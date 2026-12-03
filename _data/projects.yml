@@ -89,6 +89,25 @@
     - label: Code
       url: https://github.com/rsandan/rsandan.github.io/tree/master/card-scanner
 
+- name: "Ryan's Binder: My Pokémon Collection"
+  date: "Winter '26"
+  image: /img/featured/collection.jpg
+  alt: "Ryan's Binder: two nine-pocket binder pages of Pokémon cards with a price tag on each"
+  summary: "My card collection as a digital binder, pocket for pocket, with market prices pulled live from TCGplayer through the TCGdex API every time the page loads."
+  bullets:
+    - lead: "Binder or ranked:"
+      text: "flip the real page layout, or sort every card by value"
+    - lead: "Live prices:"
+      text: "TCGplayer market prices via TCGdex, with a saved fallback"
+    - lead: "Easy to grow:"
+      text: "add a card by adding one line to a JSON file"
+  tags: [JavaScript, TCGdex API, JSON, CSS]
+  links:
+    - label: Open the binder
+      url: /collection/
+    - label: Code
+      url: https://github.com/rsandan/rsandan.github.io/tree/master/collection
+
 - name: Hoops Data Lab
   date: "Fall '26"
   featured: true
