@@ -127,7 +127,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>v==null?"–":v>=100?"$"+v.toFixed(0):"$"+v.toFixed(2);
 const TYPE={lightning:"#e8b417",fire:"#e0532e",water:"#3a86d8",psychic:"#9b55c9",darkness:"#3f3a4f",metal:"#8a96a3",colorless:"#b9b2a3",grass:"#4caf50",fighting:"#b5642f",dragon:"#a08a2e"};
-const IMG=id=>{const [set,n]=id.split("-");return `https://assets.tcgdex.net/en/me/${set}/${n}/high.png`};
+const IMG=id=>{const [set,n]=id.split("-");return `https://assets.tcgdex.net/en/me/${set}/${n}/high.webp`};
 let cards=[],page=0;
 
 function face(c,big){
@@ -137,7 +137,8 @@ function face(c,big){
 function tagHtml(c){return `<span class="tag${c.value>=10?" gold":""}">${money(c.value)}</span>`}
 function render(){
   const pages=[];cards.forEach(c=>{(pages[c.page]??=[]).push(c)});
-  $("pages").innerHTML=pages.map(p=>`<div class="page">${p.map(c=>`<button class="pocket" data-i="${c.i}" aria-label="${esc(c.name)}, ${money(c.value)}">${face(c)}${tagHtml(c)}</button>`).join("")}</div>`).join("");
+  if(!$("pages").children.length)$("pages").innerHTML=pages.map(p=>`<div class="page">${p.map(c=>`<button class="pocket" data-i="${c.i}" aria-label="${esc(c.name)}, ${money(c.value)}">${face(c)}${tagHtml(c)}</button>`).join("")}</div>`).join("");
+  document.querySelectorAll(".pocket").forEach(b=>{const c=cards[+b.dataset.i];b.querySelector(".tag").outerHTML=tagHtml(c);b.setAttribute("aria-label",`${c.name}, ${money(c.value)}`)});
   $("dots").innerHTML=pages.map((_,i)=>`<i class="${i===page?"on":""}"></i>`).join("");
   const max=Math.max(...cards.map(c=>c.value||0));
   $("list").innerHTML=[...cards].sort((a,b)=>(b.value||0)-(a.value||0)).map(c=>`<button class="row" data-i="${c.i}"><div class="mini">${c.tcgdex?`<img src="${IMG(c.tcgdex)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div><b>${esc(c.name)}</b><small>${esc(c.number)} · ${esc(c.rarity)}</small><div class="meter"><i style="width:${max?((c.value||0)/max*100).toFixed(1):0}%"></i></div></div><div class="amt">${money(c.value)}</div></button>`).join("");
